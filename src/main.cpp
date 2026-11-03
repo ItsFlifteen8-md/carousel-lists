@@ -1,0 +1,64 @@
+#include "main.hpp"
+
+#include <Geode/Geode.hpp>
+#include <Geode/modify/LevelListLayer.hpp>
+#include <Geode/modify/PauseLayer.hpp>
+#include <Geode/modify/LevelListCell.hpp>
+
+#include "ui/ListMainLevelLayer.hpp"
+
+using namespace geode::prelude;
+
+class $modify(MyListLayer, LevelListLayer) {
+	bool init(GJLevelList* list) {
+		if (!LevelListLayer::init(list)) return false;
+
+		auto myButton = CCMenuItemExt::createSpriteExtraWithFrameName("GJ_likeBtn_001.png", 1.f, [list](auto){
+			pushSceneWithLayer(ListMainLevelLayer::create(list));
+		});
+	    myButton->setID("my-button"_spr);
+
+		auto menu = this->getChildByID("right-side-menu");
+		menu->addChild(myButton);
+		menu->updateLayout();
+		return true;
+	}
+};
+
+Helper* Helper::get() {
+	static auto instance = new Helper;
+	return instance;
+}
+
+
+class $modify(ListPauseLayer, PauseLayer) {
+
+	void tryQuit(CCObject* sender) {
+		auto playLayer = PlayLayer::get();
+		if (!playLayer->getUserFlag("from-lmlp"_spr)) return PauseLayer::tryQuit(sender);
+		auto helper = Helper::get();
+
+		auto layer = ListMainLevelLayer::create(helper->m_list, helper->m_page);
+		auto scene = CCScene::create();
+		scene->addChild(layer);
+		CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(.5f, scene));
+
+		playLayer->resetAudio();
+		FMODAudioEngine::get()->unloadAllEffects();
+		FMODAudioEngine::get()->playEffect("quitSound_01.ogg", 1.f, 0.f, 0.7f);
+		GameManager::get()->fadeInMenuMusic();
+		helper->m_list = nullptr;
+	}
+};
+
+class $modify(LevelListCell) {
+	void onClick(CCObject* sender) {
+		if (m_levelList->m_listType == GJLevelType::Editor) return LevelListCell::onClick(sender);
+		auto gm = GameManager::sharedState();
+		if (gm->onlyCuratedLevels()) {
+			gm->showParentalRestrictedAlert();
+			return;
+		}
+		pushSceneWithLayer(ListMainLevelLayer::create(m_levelList));
+	}
+};

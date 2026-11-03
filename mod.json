@@ -1,0 +1,22 @@
+{
+	"geode": "5.11.2",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "km7dev.lists-thingy",
+	"name": "lists thingy",
+	"version": "v1.0.0",
+	"developer": "km7dev",
+	"description": "",
+	"dependencies": {
+		"geode.node-ids": ">=v1.23.3"
+	},
+	"resources": {
+		"sprites": [
+			"res/loadSprite.png"
+		]
+	}
+}
