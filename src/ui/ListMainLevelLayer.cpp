@@ -1,5 +1,6 @@
 #include "ListMainLevelLayer.hpp"
 
+#include <emerald/Prelude.hpp>
 #include <emerald/make/Make.hpp>
 #include <emerald/utils/NodeQuery.hpp>
 
@@ -7,7 +8,7 @@
 #include "SongWidgetPopup.hpp"
 
 using namespace geode::prelude;
-using namespace emerald;
+using namespace emerald::prelude;
 
 static void cloneList(ListMainLevelLayer* layer, InfoLayer* il) {
     if (layer->m_locked) return;
@@ -26,7 +27,7 @@ static void cloneList(ListMainLevelLayer* layer, InfoLayer* il) {
 }
 
 // this probably would be an inherited label but i cba to remake the ctor
-static InfoLayer* createListInfoLayer(ListMainLevelLayer* layer) {
+static InfoLayer* createListInfoPopup(ListMainLevelLayer* layer) {
     auto il = InfoLayer::create(nullptr, nullptr, layer->m_list, nullptr);
     il->setUserFlag("modified"_spr);
     auto rm = il->m_mainLayer->getChildByID("refresh-menu");
@@ -50,10 +51,45 @@ static InfoLayer* createListInfoLayer(ListMainLevelLayer* layer) {
         po->show();
     })
         .id("like-button"_spr)
-        .parent(rm)->setEnabled(!hasLiked);
+        .enabled(!hasLiked)
+        .parent(rm);
 
     rm->updateLayout();
-    
+
+    return il;
+}
+
+static InfoLayer* createLevelInfoPopup(ListMainLevelLayer* layer) {
+    auto level = typeinfo_cast<ListMainLevelPage*>(layer->m_scroll->getPage(layer->m_scroll->m_page))->getLevel();
+    auto il = InfoLayer::create(level, nullptr, nullptr, nullptr);
+    il->setUserFlag("modified"_spr);
+    auto rm = il->m_mainLayer->getChildByID("refresh-menu");
+
+    bool hasLiked = GameLevelManager::get()->hasLikedItemFullCheck(LikeItemType::Level, level->m_levelID, 0);
+
+    Make<CCMenuItemSpriteExtra>::createFrameName(hasLiked ? "GJ_like2Btn2_001.png" : "GJ_like2Btn_001.png", .6f, [layer, level](auto) {
+        if (layer->m_locked) return;
+        auto po = LikeItemLayer::create(LikeItemType::Level, level->m_levelID, 0);
+        po->m_likeDelegate = layer;
+        po->show();
+    })
+        .id("like-button"_spr)
+        .enabled(!hasLiked)
+        .parent(rm);
+
+    Make<CCMenuItemSpriteExtra>::createFrameName("GJ_levelLeaderboardBtn_001.png", .6f, [layer, level](auto) {
+        if (layer->m_locked) return;
+        // TODO
+        // LevelLeaderboard::create(level,
+        //     static_cast<LevelLeaderboardType>(GameManager::get()->getIntGameVariable(GameVar::LeaderboardType)),
+        //     static_cast<LevelLeaderboardMode>(GameManager::get()->getIntGameVariable(GameVar::LeaderboardMode))
+        // )->show();
+    })
+        .id("leaderboard-button"_spr)
+        .parent(rm);
+
+    rm->updateLayout();
+
     return il;
 }
 
@@ -106,7 +142,7 @@ bool ListMainLevelLayer::init(GJLevelList* list, int page) {
         .limitWidth(340.f, .75f)
         .childAtPos(Make<Button>::createFrameName("GJ_infoIcon_001.png", [this](auto) {
             if (m_locked) return;
-            createListInfoLayer(this)->show();
+            createListInfoPopup(this)->show();
         })
             .id("list-info-button")
             .scale(.6f),
@@ -131,7 +167,7 @@ bool ListMainLevelLayer::init(GJLevelList* list, int page) {
     Make<Button>::createFrameName("GJ_infoIcon_001.png", [this](auto) {
         if (m_locked) return;
         if (!m_scroll) return;
-        LevelStatsInfoPopup::create(typeinfo_cast<ListMainLevelPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
+        createLevelInfoPopup(this)->show();
     })
         .id("level-info-button")
         .parentAtPos(this, Anchor::TopRight, {-25.f, -25.f});
@@ -416,11 +452,11 @@ void ListMainLevelLayer::loadLevelsFailed(char const* key, int type) {
 }
 
 void ListMainLevelLayer::fetchLevels() {
-    // if (m_list->m_listType == GJLevelType::Editor) {
-    //     auto levels = m_list->getListLevelsArray(nullptr);
-    //     loadLevelsFinished(levels, nullptr, 0);
-    //     return;
-    // }
+    if (m_list->m_listType == GJLevelType::Editor) {
+        auto levels = m_list->getListLevelsArray(nullptr);
+        loadLevelsFinished(levels, nullptr, 0);
+        return;
+    }
     auto glm = GameLevelManager::get();
     glm->m_levelManagerDelegate = this;
     glm->getOnlineLevels(GJSearchObject::create(SearchType::LevelListsOnClick, std::to_string(m_list->m_listID)));

@@ -110,7 +110,15 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
         .id("coin-container")
         .parentAtPos(m_button, Anchor::BottomRight, {-4.5f, 16.f});
 
-    // TODO: Practice
+    m_platTime = Make<Label>::create("Best Time: 00:00.00", "bigFont.fnt")
+        .id("time-label")
+        .scale(.75f)
+        .parentAtPos(this, Anchor::Center, {0.f, -50.f});
+
+    m_platPoints = Make<Label>::create("Best Points: 0", "bigFont.fnt")
+        .id("points-label")
+        .scale(.75f)
+        .parentAtPos(this, Anchor::Center, {0.f, -80.f});
 
     m_normProgress = Make<ProgressBar>::create(ProgressBar::Style::Solid)
         .id("normal-progress")
@@ -118,7 +126,7 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
     m_normProgress->setFillColor({0, 255, 0});
     m_normProgress->showProgressLabel(true);
 
-    Make<Label>::create("Normal Mode", "bigFont.fnt")
+    m_normLabel = Make<Label>::create("Normal Mode", "bigFont.fnt")
         .id("normal-label")
         .scale(.5f)
         .parentAtPos(this, Anchor::Center, {0.f, -10.f});
@@ -129,7 +137,7 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
     m_pracProgress->setFillColor({0, 255, 255});
     m_pracProgress->showProgressLabel(true);
 
-    Make<Label>::create("Practice Mode", "bigFont.fnt")
+    m_pracLabel = Make<Label>::create("Practice Mode", "bigFont.fnt")
         .id("practice-label")
         .scale(.5f)
         .parentAtPos(this, Anchor::Center, {0.f, -60.f});
@@ -158,9 +166,9 @@ ListMainLevelPage* ListMainLevelPage::create(ListMainLevelLayer* layer) {
 
 void ListMainLevelPage::updateForLevel(GJGameLevel* level) {
     auto gsm = GameStatsManager::get();
-    m_level = GameLevelManager::get()->getSavedLevel(level);
+    auto glm = GameLevelManager::get();
+    m_level = glm->getSavedLevel(level);
     if (!m_level) {
-        log::debug("No level found for {} ({})", level->m_levelName, level->m_levelID);
         m_level = level;
     }
     m_titleLabel->setText(m_level->m_levelName);
@@ -172,8 +180,34 @@ void ListMainLevelPage::updateForLevel(GJGameLevel* level) {
     m_creatorLabel->setPosition(cBtn->getContentSize() / 2);
     updateDiffSprite(m_level);
     m_titleRow->updateLayout();
-    m_normProgress->updateProgress(m_level->m_normalPercent);
-    m_pracProgress->updateProgress(m_level->m_practicePercent);
+    bool plat = level->isPlatformer();
+    m_normProgress->setVisible(!plat);
+    m_normLabel->setVisible(!plat);
+    m_pracProgress->setVisible(!plat);
+    m_pracLabel->setVisible(!plat);
+    m_platTime->setVisible(plat);
+    m_platPoints->setVisible(plat && level->m_bestPoints > 0);
+    if (plat) {
+        if (level->m_bestTime > 0) {
+            int secs = level->m_bestTime / 1000 % 60;
+            int millis = level->m_bestTime % 1000;
+            int minutes = level->m_bestTime / 1000 / 60 % 60;
+            int hours = level->m_bestTime / 1000 / 3600;
+            if (hours > 0) {
+                m_platTime->setText(fmt::format("{:02d}:{:02d}:{:02d}.{:03d}", hours, minutes, secs, millis));
+            } else if (minutes > 0) {
+                m_platTime->setText(fmt::format("{:02d}:{:02d}.{:03d}", minutes, secs, millis));
+            } else {
+                m_platTime->setText(fmt::format("{:02d}.{:03d}",  secs, millis));
+            }
+        } else {
+            m_platTime->setText("No Best Time");
+        }
+        m_platPoints->setText(fmt::format("", floor(level->m_bestPoints / 60.f), level->m_bestPoints % 60));
+    } else {
+        m_normProgress->updateProgress(m_level->m_normalPercent);
+        m_pracProgress->updateProgress(m_level->m_practicePercent);
+    }
     if (m_level->m_stars > 0) {
         m_starsContainer->setVisible(true);
         m_starsIcon->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(m_level->isPlatformer() ? "GJ_moonsIcon_001.png" : "GJ_starsIcon_001.png"));
@@ -220,7 +254,6 @@ void ListMainLevelPage::updateForLevel(GJGameLevel* level) {
             spr->initShader();
             shader = spr->getShaderProgram();
         }
-        // todo if not exist
         m_downloadSprite->setShaderProgram(shader);
     }
 }

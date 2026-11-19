@@ -9,21 +9,21 @@
 
 using namespace geode::prelude;
 
-class $modify(MyListLayer, LevelListLayer) {
-	bool init(GJLevelList* list) {
-		if (!LevelListLayer::init(list)) return false;
-
-		auto myButton = CCMenuItemExt::createSpriteExtraWithFrameName("GJ_likeBtn_001.png", 1.f, [list](auto){
-			pushSceneWithLayer(ListMainLevelLayer::create(list));
-		});
-	    myButton->setID("my-button"_spr);
-
-		auto menu = this->getChildByID("right-side-menu");
-		menu->addChild(myButton);
-		menu->updateLayout();
-		return true;
-	}
-};
+// class $modify(MyListLayer, LevelListLayer) {
+// 	bool init(GJLevelList* list) {
+// 		if (!LevelListLayer::init(list)) return false;
+//
+// 		auto myButton = CCMenuItemExt::createSpriteExtraWithFrameName("GJ_likeBtn_001.png", 1.f, [list](auto){
+// 			pushSceneWithLayer(ListMainLevelLayer::create(list));
+// 		});
+// 	    myButton->setID("my-button"_spr);
+//
+// 		auto menu = this->getChildByID("right-side-menu");
+// 		menu->addChild(myButton);
+// 		menu->updateLayout();
+// 		return true;
+// 	}
+// };
 
 Helper* Helper::get() {
 	static auto instance = new Helper;

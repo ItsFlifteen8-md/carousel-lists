@@ -29,7 +29,11 @@ public:
     geode::LoadingSpinner* m_loadingCircle = nullptr;
 
     geode::ProgressBar* m_normProgress = nullptr;
+    geode::Label* m_normLabel = nullptr;
     geode::ProgressBar* m_pracProgress = nullptr;
+    geode::Label* m_pracLabel = nullptr;
+    geode::Label* m_platTime = nullptr;
+    geode::Label* m_platPoints = nullptr;
 
     geode::Button* m_button = nullptr;
     geode::Label* m_creatorLabel = nullptr;

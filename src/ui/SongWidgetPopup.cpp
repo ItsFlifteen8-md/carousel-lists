@@ -12,12 +12,11 @@ bool SongWidgetPopup::init(GJGameLevel* level) {
     addChild(m_widget);
     setOpacity(0);
     setUserFlag("undefined0.draggable-popups/undraggable-popup", true);
-    m_buttonMenu->retain();
-    m_buttonMenu->removeFromParentAndCleanup(false);
-    m_buttonMenu->setAnchorPoint({0, 1});
-    m_buttonMenu->setPosition({25, getContentHeight() + 40});
-    addChild(m_buttonMenu);
-    m_buttonMenu->release();
+    m_closeBtn->retain();
+    m_closeBtn->removeFromParentAndCleanup(false);
+    m_closeBtn->setPosition({25, getContentHeight() + 40});
+    addChild(m_closeBtn);
+    m_closeBtn->release();
     return true;
 }
 
@@ -41,7 +40,7 @@ void SongWidgetPopup::show() {
     m_widget->stopAllActions();
     m_widget->runAction(CCEaseSineOut::create(CCMoveTo::create(0.15, {getContentWidth() / 2, m_widget->getChildByType<CCScale9Sprite>()->getContentHeight() / 2})));
     runAction(CCFadeTo::create(0.15, 105));
-    m_buttonMenu->runAction(CCEaseSineOut::create(CCMoveTo::create(0.15, {25, getContentHeight() - 20})));
+    m_closeBtn->runAction(CCEaseSineOut::create(CCMoveTo::create(0.15, {25, getContentHeight() - 20})));
 }
 
 void SongWidgetPopup::onClose(CCObject*) {
@@ -60,7 +59,7 @@ void SongWidgetPopup::onClose(CCObject*) {
     ));
     runAction(CCFadeTo::create(0.075, 0));
 
-    m_buttonMenu->runAction(CCSequence::createWithTwoActions(
+    m_closeBtn->runAction(CCSequence::createWithTwoActions(
         CCMoveTo::create(0.075, {25, getContentHeight() + 40}),
         CallFuncExt::create([this]{
             removeFromParent();
