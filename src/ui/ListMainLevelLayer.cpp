@@ -79,11 +79,10 @@ static InfoLayer* createLevelInfoPopup(ListMainLevelLayer* layer) {
 
     Make<CCMenuItemSpriteExtra>::createFrameName("GJ_levelLeaderboardBtn_001.png", .6f, [layer, level](auto) {
         if (layer->m_locked) return;
-        // TODO
-        // LevelLeaderboard::create(level,
-        //     static_cast<LevelLeaderboardType>(GameManager::get()->getIntGameVariable(GameVar::LeaderboardType)),
-        //     static_cast<LevelLeaderboardMode>(GameManager::get()->getIntGameVariable(GameVar::LeaderboardMode))
-        // )->show();
+        LevelLeaderboard::create(level,
+            static_cast<LevelLeaderboardType>(GameManager::get()->getIntGameVariable(GameVar::LeaderboardType)),
+            static_cast<LevelLeaderboardMode>(GameManager::get()->getIntGameVariable(GameVar::LeaderboardMode))
+        )->show();
     })
         .id("leaderboard-button"_spr)
         .parent(rm);
