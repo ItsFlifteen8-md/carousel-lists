@@ -1,9 +1,9 @@
 #include "ListMainLevelLayer.hpp"
 
+#include <Geode/Geode.hpp>
 #include <emerald/Prelude.hpp>
 #include <emerald/make/Make.hpp>
 #include <emerald/utils/NodeQuery.hpp>
-
 #include "ListMainLevelPage.hpp"
 #include "SongWidgetPopup.hpp"
 
@@ -52,6 +52,13 @@ static InfoLayer* createListInfoPopup(ListMainLevelLayer* layer) {
     })
         .id("like-button"_spr)
         .enabled(!hasLiked)
+        .parent(rm);
+
+    Make<CCMenuItemSpriteExtra>::createFrameName("GJ_backBtn_001.png", .55f, [layer = Ref(layer), il = Ref(il)](auto) {
+        if (layer->m_locked) return;
+        CCDirector::get()->pushScene(CCTransitionFade::create(.5f, LevelListLayer::scene(layer->m_list)));
+    })
+        .id("vanilla-button"_spr)
         .parent(rm);
 
     rm->updateLayout();

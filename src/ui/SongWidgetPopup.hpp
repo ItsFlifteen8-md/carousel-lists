@@ -7,6 +7,7 @@ public:
 
     void show() override;
     void onClose(CCObject*) override;
+    bool ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) override;
 
     static SongWidgetPopup* create(GJGameLevel* level);
 

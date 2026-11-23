@@ -1,5 +1,13 @@
 #pragma once
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
+#include <Geode/binding/BoomScrollLayerDelegate.hpp>
+#include <Geode/binding/DynamicScrollDelegate.hpp>
+#include <Geode/binding/LevelDownloadDelegate.hpp>
+#include <Geode/binding/LevelManagerDelegate.hpp>
+#include <Geode/binding/LikeItemDelegate.hpp>
+#include <Geode/binding/GJLevelList.hpp>
+#include <Geode/ui/Label.hpp>
+#include <Geode/utils/cocos.hpp>
 
 class ListMainLevelPage;
 

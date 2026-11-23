@@ -1,5 +1,7 @@
 #include "SongWidgetPopup.hpp"
 
+#include <Geode/Geode.hpp>
+
 using namespace geode::prelude;
 
 bool SongWidgetPopup::init(GJGameLevel* level) {
@@ -67,4 +69,9 @@ void SongWidgetPopup::onClose(CCObject*) {
     ));
 
     m_closing = true;
+}
+
+bool SongWidgetPopup::ccTouchBegan(cocos2d::CCTouch* touch, cocos2d::CCEvent* event) {
+    onClose(nullptr);
+    return true;
 }

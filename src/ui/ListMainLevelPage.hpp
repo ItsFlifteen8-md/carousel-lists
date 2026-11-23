@@ -1,6 +1,10 @@
 #pragma once
 
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
+#include <Geode/ui/Button.hpp>
+#include <Geode/ui/LoadingSpinner.hpp>
+#include <Geode/ui/ProgressBar.hpp>
+
 #include "ListMainLevelLayer.hpp"
 
 class ListMainLevelPage : public cocos2d::CCLayer {

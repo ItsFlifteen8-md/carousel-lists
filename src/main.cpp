@@ -1,5 +1,7 @@
 #include "main.hpp"
 
+// only doing this for the silly easter egg cause i really don't wanna depend on agu for an easter egg
+#define GEODE_EXPOSE_SECRET_INTERNALS_IN_HEADERS_DO_NOT_DEFINE_PLEASE
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LevelListLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
@@ -60,5 +62,11 @@ class $modify(LevelListCell) {
 			return;
 		}
 		pushSceneWithLayer(ListMainLevelLayer::create(m_levelList));
+
+		if (m_levelList->m_listID == 2647984) {
+			auto md = Mod::get()->getMetadata();
+			md.setName("Fresh Coat of Paint");
+			Mod::get()->setMetadata(md);
+		}
 	}
 };
