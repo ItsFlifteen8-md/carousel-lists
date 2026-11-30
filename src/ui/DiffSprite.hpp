@@ -4,6 +4,9 @@
 #include <Geode/binding/GJGameLevel.hpp>
 #include <Geode/binding/GJDifficultySprite.hpp>
 
+// thanks xwin
+#undef small
+
 class DiffSprite : public GJDifficultySprite {
 public:
     bool init(bool withLabel);
