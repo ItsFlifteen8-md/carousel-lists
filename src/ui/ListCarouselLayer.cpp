@@ -1,16 +1,20 @@
-#include "ListMainLevelLayer.hpp"
+#include "ListCarouselLayer.hpp"
 
 #include <Geode/Geode.hpp>
 #include <emerald/Prelude.hpp>
 #include <emerald/make/Make.hpp>
 #include <emerald/utils/NodeQuery.hpp>
-#include "ListMainLevelPage.hpp"
+#include <emerald/utils/Settings.hpp>
+
+#include "CarouselPage.hpp"
+#include "OverchargedCarouselPage.hpp"
 #include "SongWidgetPopup.hpp"
+#include "../main.hpp"
 
 using namespace geode::prelude;
 using namespace emerald::prelude;
 
-static void cloneList(ListMainLevelLayer* layer, InfoLayer* il) {
+static void cloneList(ListCarouselLayer* layer, InfoLayer* il) {
     if (layer->m_locked) return;
     layer->m_locked = true;
     il->setKeypadEnabled(false);
@@ -27,7 +31,7 @@ static void cloneList(ListMainLevelLayer* layer, InfoLayer* il) {
 }
 
 // this probably would be an inherited label but i cba to remake the ctor
-static InfoLayer* createListInfoPopup(ListMainLevelLayer* layer) {
+static InfoLayer* createListInfoPopup(ListCarouselLayer* layer) {
     auto il = InfoLayer::create(nullptr, nullptr, layer->m_list, nullptr);
     il->setUserFlag("modified"_spr);
     auto rm = il->m_mainLayer->getChildByID("refresh-menu");
@@ -66,8 +70,8 @@ static InfoLayer* createListInfoPopup(ListMainLevelLayer* layer) {
     return il;
 }
 
-static InfoLayer* createLevelInfoPopup(ListMainLevelLayer* layer) {
-    auto level = typeinfo_cast<ListMainLevelPage*>(layer->m_scroll->getPage(layer->m_scroll->m_page))->getLevel();
+static InfoLayer* createLevelInfoPopup(ListCarouselLayer* layer) {
+    auto level = typeinfo_cast<CarouselPage*>(layer->m_scroll->getPage(layer->m_scroll->m_page))->getLevel();
     auto il = InfoLayer::create(level, nullptr, nullptr, nullptr);
     il->setUserFlag("modified"_spr);
     auto rm = il->m_mainLayer->getChildByID("refresh-menu");
@@ -116,12 +120,12 @@ static Make<CCNode> makeStatContainer(std::string id, const char* sprite, std::s
             .autoGrow(0));
 }
 
-ListMainLevelLayer::~ListMainLevelLayer() {
+ListCarouselLayer::~ListCarouselLayer() {
     auto gm = GameLevelManager::get();
     if (gm->m_levelDownloadDelegate == this) gm->m_levelDownloadDelegate = nullptr;
 }
 
-bool ListMainLevelLayer::init(GJLevelList* list, int page) {
+bool ListCarouselLayer::init(GJLevelList* list, int page) {
     if (!CCLayer::init()) return false;
 
     setID("ListMainLevelLayer"_spr);
@@ -264,7 +268,7 @@ bool ListMainLevelLayer::init(GJLevelList* list, int page) {
     Make<Button>::createFrameName("sideBtn_death_001.png", [this](auto) {
         if (m_locked) return;
         if (!m_scroll) return;
-        DeathTrackerPopup::create(typeinfo_cast<ListMainLevelPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
+        DeathTrackerPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
     })
         .id("death-tracker-button")
         .parentAtPos(this, Anchor::TopRight, {-25.f, -65.f});
@@ -288,18 +292,10 @@ bool ListMainLevelLayer::init(GJLevelList* list, int page) {
         .id("right-button")
         .parentAtPos(this, Anchor::Right, {-25.f, 0.f});
 
-    Make<Button>::createLabel(list->m_creatorName, "goldFont.fnt", [this](auto) {
-        if (m_locked) return;
-        ProfilePage::create(m_list->m_accountID,false)->show();
-    })
-        .id("creator-label")
-        .scale(.75f)
-        .parentAtPos(this, Anchor::Top, {0.f, -35.f});
-
     Make<Button>::createLabel("Song Name", "bigFont.fnt", [this](auto) {
         if (m_locked) return;
         if (!m_scroll) return;
-        SongWidgetPopup::create(typeinfo_cast<ListMainLevelPage*>(m_scroll->getPage(m_lastPage))->getLevel())->show();
+        SongWidgetPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_lastPage))->getLevel())->show();
     })
         .withDisplayNodeCast<Label>([this](auto node) {
             node.store(m_musicLabel);
@@ -319,29 +315,35 @@ bool ListMainLevelLayer::init(GJLevelList* list, int page) {
 
     m_locked = true;
 
+    if (getLoadedSettingFast<"firee.overchargedlevels", "enabled", bool>(false) &&
+        getLoadedSettingFast<"firee.overchargedlevels", "overcharge-menu", bool>(false)) {
+        m_ground->setPositionY(35);
+        m_musicLabel->setVisible(false);
+    }
+
     fetchLevels();
 
     return true;
 }
 
-void ListMainLevelLayer::keyDown(enumKeyCodes key, double x) {
+void ListCarouselLayer::keyDown(enumKeyCodes key, double x) {
     if (m_locked) return;
     CCLayer::keyDown(key, x);
     if (!m_scroll) return;
     if (key == KEY_Left || key == CONTROLLER_Left) m_scroll->moveToPage(m_scroll->m_page - 1);
     else if (key == KEY_Right || key == CONTROLLER_Right) m_scroll->moveToPage(m_scroll->m_page + 1);
-    else if (key == KEY_Space || key == CONTROLLER_A) typeinfo_cast<ListMainLevelPage*>(m_scroll->getPage(m_scroll->m_page))->onPlay();
+    else if (key == KEY_Space || key == CONTROLLER_A) typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_scroll->m_page))->onPlay();
 }
 
-void ListMainLevelLayer::keyBackClicked() {
+void ListCarouselLayer::keyBackClicked() {
     if (m_locked) return;
     CCLayer::keyBackClicked();
     CCDirector::get()->popSceneWithTransition(.5f, kPopTransitionFade);
 }
 
-void ListMainLevelLayer::updatePageWithObject(CCObject* layer, CCObject* object) {
+void ListCarouselLayer::updatePageWithObject(CCObject* layer, CCObject* object) {
     auto level = typeinfo_cast<GJGameLevel*>(object);
-    auto page = typeinfo_cast<ListMainLevelPage*>(layer);
+    auto page = typeinfo_cast<CarouselPage*>(layer);
     page->updateForLevel(level);
     if (!m_scroll) return;
     if (m_lastPage != m_scroll->m_page) {
@@ -354,11 +356,11 @@ void ListMainLevelLayer::updatePageWithObject(CCObject* layer, CCObject* object)
     }
 }
 
-int ListMainLevelLayer::getPageCount() {
+int ListCarouselLayer::getPageCount() {
     return m_list->m_levels.size();
 }
 
-void ListMainLevelLayer::scrollLayerMoved(CCPoint position) {
+void ListCarouselLayer::scrollLayerMoved(CCPoint position) {
     float pagePosition = -position.x / getContentWidth();
     int pageCount = getPageCount();
 
@@ -390,7 +392,7 @@ void ListMainLevelLayer::scrollLayerMoved(CCPoint position) {
     });
 }
 
-void ListMainLevelLayer::levelDownloadFinished(GJGameLevel* level) {
+void ListCarouselLayer::levelDownloadFinished(GJGameLevel* level) {
     LevelDownloadDelegate::levelDownloadFinished(level);
     auto page = getPageForLevel(m_downloading);
     page->updateForLevel(level);
@@ -399,7 +401,7 @@ void ListMainLevelLayer::levelDownloadFinished(GJGameLevel* level) {
     page->playStep1();
 }
 
-void ListMainLevelLayer::levelDownloadFailed(int response) {
+void ListCarouselLayer::levelDownloadFailed(int response) {
     Notification::create(fmt::format("Failed to download {}, response code {}", m_downloading ? m_downloading->m_levelName : "(unknown)", response))->show();
     auto page = getPageForLevel(m_downloading);
     page->m_loadingCircle->setVisible(false);
@@ -410,13 +412,18 @@ void ListMainLevelLayer::levelDownloadFailed(int response) {
     GameManager::get()->fadeInMenuMusic();
 }
 
-void ListMainLevelLayer::loadLevelsFinished(CCArray* levels, char const* key, int type) {
+void ListCarouselLayer::loadLevelsFinished(CCArray* levels, char const* key, int type) {
     auto glm = GameLevelManager::get();
     glm->m_levelManagerDelegate = nullptr;
 
     auto pageArr = CCArray::create();
     for (int i = 0; i < 3; i++) {
-        pageArr->addObject(ListMainLevelPage::create(this));
+        if (getLoadedSettingFast<"firee.overchargedlevels", "enabled", bool>(false) &&
+            getLoadedSettingFast<"firee.overchargedlevels", "overcharge-menu", bool>(false)) {
+            pageArr->addObject(OverchargedCarouselPage::create(this));
+        } else {
+            pageArr->addObject(CarouselPage::create(this));
+        }
     }
 
     m_scroll = Make<BoomScrollLayer>::create(pageArr, 0, true, levels, this)
@@ -440,24 +447,52 @@ void ListMainLevelLayer::loadLevelsFinished(CCArray* levels, char const* key, in
             static_cast<GLubyte>(color.b * 0.9f)
         });
 
-        auto pg = typeinfo_cast<ListMainLevelPage*>(m_scroll->getPage(m_lastPage));
+        auto pg = typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_lastPage));
         m_musicLabel->setText(pg->getLevel()->getSongName());
         m_musicLabel->setColor(pg->m_level->m_songID == 0 ? ccWHITE : ccColor3B{255, 130, 255});
         auto mBtn = m_musicLabel->getParent();
         mBtn->setContentSize(m_musicLabel->getContentSize());
         m_musicLabel->setPosition(mBtn->getContentSize() / 2);
+
+        // overcharged main levels dots
+        if (getLoadedSettingFast<"firee.overchargedlevels", "enabled", bool>(false) &&
+            getLoadedSettingFast<"firee.overchargedlevels", "page-icons", bool>(false)) {
+            m_scroll->unschedule(schedule_selector(BoomScrollLayer::updateDots));
+            if (auto batch = m_scroll->getChildByType<CCSpriteBatchNode>(0)) {
+                batch->removeMeAndCleanup();
+                m_scroll->m_dots->removeAllObjects();
+                auto menu = CCMenu::create();
+                for (int i = 0; i < m_scroll->m_dynamicObjects->count(); i++) {
+                    auto level = static_cast<GJGameLevel*>(m_scroll->m_dynamicObjects->objectAtIndex(i));
+                    auto dot = Make<DiffSprite>::create()
+                        .id("difficulty-sprite")
+                        .scale(.35f);
+                    dot->updateWithLevel(level);
+                    auto dotBtn = CCMenuItemExt::createSpriteExtra(dot, [this, i](auto) {
+                        m_scroll->quickUpdate();
+                        m_scroll->moveToPage(i);
+                        m_scroll->quickUpdate();
+                    });
+                    menu->addChild(dotBtn, 5);
+                    m_scroll->m_dots->addObject(dotBtn);
+                }
+                menu->setPosition(0, 0);
+                m_scroll->addChild(menu, 5);
+                m_scroll->schedule(schedule_selector(BoomScrollLayer::updateDots));
+            }
+        }
     });
 
     m_locked = false;
 }
 
-void ListMainLevelLayer::loadLevelsFailed(char const* key, int type) {
+void ListCarouselLayer::loadLevelsFailed(char const* key, int type) {
     Notification::create("Failed to load levels.", NotificationIcon::Error)->show();
     log::error("Failed to load levels. {} {}", key, type);
     m_locked = false;
 }
 
-void ListMainLevelLayer::fetchLevels() {
+void ListCarouselLayer::fetchLevels() {
     if (m_list->m_listType == GJLevelType::Editor) {
         auto levels = m_list->getListLevelsArray(nullptr);
         loadLevelsFinished(levels, nullptr, 0);
@@ -468,7 +503,7 @@ void ListMainLevelLayer::fetchLevels() {
     glm->getOnlineLevels(GJSearchObject::create(SearchType::LevelListsOnClick, std::to_string(m_list->m_listID)));
 }
 
-void ListMainLevelLayer::likedItem(LikeItemType type, int id, bool liked) {
+void ListCarouselLayer::likedItem(LikeItemType type, int id, bool liked) {
     if (auto il = CCScene::get()->getChildByType<InfoLayer>(); il && il->getUserFlag("modified"_spr)) {
         if (auto node = *NodeQuery(il->m_mainLayer).id("refresh-menu").id<CCMenuItemSpriteExtra>("like-button"_spr)) {
             node->setEnabled(false);
@@ -480,15 +515,15 @@ void ListMainLevelLayer::likedItem(LikeItemType type, int id, bool liked) {
     LikeItemDelegate::likedItem(type, id, liked);
 }
 
-ListMainLevelPage* ListMainLevelLayer::getPageForLevel(GJGameLevel* level) {
+CarouselPage* ListCarouselLayer::getPageForLevel(GJGameLevel* level) {
     if (!m_scroll) return nullptr;
-    for (auto page : m_scroll->m_pages->asExt<ListMainLevelPage>()) {
+    for (auto page : m_scroll->m_pages->asExt<CarouselPage>()) {
         if (page->getLevel() == level) return page;
     }
     return nullptr;
 }
 
-ccColor3B ListMainLevelLayer::colorForPage(int page) {
+ccColor3B ListCarouselLayer::colorForPage(int page) {
     switch (page % 9) {
         case 0: return GameManager::get()->colorForIdx(5);
         case 1: return GameManager::get()->colorForIdx(7);
@@ -503,7 +538,7 @@ ccColor3B ListMainLevelLayer::colorForPage(int page) {
     }
 }
 
-ccColor3B ListMainLevelLayer::getColorValue(int fromPage, int toPage, float progress) {
+ccColor3B ListCarouselLayer::getColorValue(int fromPage, int toPage, float progress) {
     float t = std::clamp(progress / 0.66667f - 0.2f, 0.f, 1.f);
     if (t <= 0.2) t = 0.f;
     else if (t >= .8f) t = 1.f;
@@ -519,8 +554,8 @@ ccColor3B ListMainLevelLayer::getColorValue(int fromPage, int toPage, float prog
     };
 }
 
-ListMainLevelLayer* ListMainLevelLayer::create(GJLevelList* list, int page) {
-    auto ret = new ListMainLevelLayer;
+ListCarouselLayer* ListCarouselLayer::create(GJLevelList* list, int page) {
+    auto ret = new ListCarouselLayer;
     if (!ret->init(list, page)) {
         delete ret;
         return nullptr;

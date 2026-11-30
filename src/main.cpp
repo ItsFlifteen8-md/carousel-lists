@@ -1,13 +1,13 @@
-#include "main.hpp"
-
 // only doing this for the silly easter egg cause i really don't wanna depend on agu for an easter egg
 #define GEODE_EXPOSE_SECRET_INTERNALS_IN_HEADERS_DO_NOT_DEFINE_PLEASE
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LevelListLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/LevelListCell.hpp>
-
-#include "ui/ListMainLevelLayer.hpp"
+#include "main.hpp"
+#include "ui/ListCarouselLayer.hpp"
+#include <emerald/utils/Settings.hpp>
+#include <emerald/nodes/ThanksPopup.hpp>
 
 using namespace geode::prelude;
 
@@ -34,13 +34,12 @@ Helper* Helper::get() {
 
 
 class $modify(ListPauseLayer, PauseLayer) {
-
 	void tryQuit(CCObject* sender) {
 		auto playLayer = PlayLayer::get();
 		if (!playLayer->getUserFlag("from-lmlp"_spr)) return PauseLayer::tryQuit(sender);
 		auto helper = Helper::get();
 
-		auto layer = ListMainLevelLayer::create(helper->m_list, helper->m_page);
+		auto layer = ListCarouselLayer::create(helper->m_list, helper->m_page);
 		auto scene = CCScene::create();
 		scene->addChild(layer);
 		CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(.5f, scene));
@@ -61,7 +60,7 @@ class $modify(LevelListCell) {
 			gm->showParentalRestrictedAlert();
 			return;
 		}
-		pushSceneWithLayer(ListMainLevelLayer::create(m_levelList));
+		pushSceneWithLayer(ListCarouselLayer::create(m_levelList));
 
 		if (m_levelList->m_listID == 2647984) {
 			auto md = Mod::get()->getMetadata();
@@ -70,3 +69,29 @@ class $modify(LevelListCell) {
 		}
 	}
 };
+
+$on_mod(Loaded) {
+	ButtonSettingPressedEventV3(Mod::get(), "thx").listen([] (auto buttonKey) {
+		static std::vector<emerald::nodes::PlayerCredit> credits{
+			{
+				.username = "Capeling",
+				.accountId = 18226543,
+				.userId = 160504868,
+				.whatFor = "Some help loading into levels",
+				.btns = {
+					{"github.png"_gode, "https://github.com/capeling"},
+				},
+			},
+			{
+				.username = "Prevter",
+				.accountId = 7696536,
+				.userId = 54281552,
+				.whatFor = "Named the mod",
+				.btns = {
+					{"github.png"_gode, "https://github.com/prevter"},
+				},
+			},
+        };
+        emerald::nodes::ThanksPopup::create(emerald::nodes::style::Geode, credits)->show();
+    }).leak();
+}

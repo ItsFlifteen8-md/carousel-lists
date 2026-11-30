@@ -9,13 +9,14 @@
 #include <Geode/ui/Label.hpp>
 #include <Geode/utils/cocos.hpp>
 
-class ListMainLevelPage;
+class CarouselPage;
 
-class ListMainLevelLayer : public cocos2d::CCLayer, public BoomScrollLayerDelegate, public DynamicScrollDelegate, public LevelDownloadDelegate, public LevelManagerDelegate, public LikeItemDelegate {
+class ListCarouselLayer : public cocos2d::CCLayer, public BoomScrollLayerDelegate, public DynamicScrollDelegate, public LevelDownloadDelegate, public LevelManagerDelegate, public LikeItemDelegate {
 protected:
-    ~ListMainLevelLayer() override;
+    ~ListCarouselLayer() override;
 public:
     virtual bool init(GJLevelList* list, int page);
+
     void keyDown(cocos2d::enumKeyCodes key, double) override;
 
     void keyBackClicked() override;
@@ -33,12 +34,12 @@ public:
 
     void likedItem(LikeItemType type, int id, bool liked) override;
 
-    ListMainLevelPage* getPageForLevel(GJGameLevel* level);
+    CarouselPage* getPageForLevel(GJGameLevel* level);
     int getPageCount();
     static cocos2d::ccColor3B colorForPage(int page);
     static cocos2d::ccColor3B getColorValue(int current_page, int next_page, float progress);
 
-    static ListMainLevelLayer* create(GJLevelList* list, int page = 0);
+    static ListCarouselLayer* create(GJLevelList* list, int page = 0);
 
     geode::Ref<GJLevelList> m_list = nullptr;
     cocos2d::CCSprite* m_bg = nullptr;

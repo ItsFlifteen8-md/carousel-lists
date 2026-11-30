@@ -1,34 +1,37 @@
 #pragma once
 
 #include <Geode/cocos/layers_scenes_transitions_nodes/CCLayer.h>
+#include <Geode/loader/Mod.hpp>
 #include <Geode/ui/Button.hpp>
+#include <Geode/ui/LazySprite.hpp>
 #include <Geode/ui/LoadingSpinner.hpp>
 #include <Geode/ui/ProgressBar.hpp>
 
-#include "ListMainLevelLayer.hpp"
+#include "DiffSprite.hpp"
+#include "ListCarouselLayer.hpp"
 
-class ListMainLevelPage : public cocos2d::CCLayer {
+class CarouselPage : public cocos2d::CCLayer {
 public:
-    bool init(ListMainLevelLayer* layer);
+    virtual bool init(ListCarouselLayer* layer);
 
-    void updateForLevel(GJGameLevel* m_level);
-    void updateDiffSprite(GJGameLevel* level);
+    virtual void updateForLevel(GJGameLevel* m_level);
     GJGameLevel* getLevel();
 
-    void playStep1();
+    virtual void playStep1();
     void playStep2();
-    void playStep3();
+    virtual void playStep3();
     void loadLevelStep();
     void playStep4();
 
     bool shouldDownload();
+    void createOMLClipper(CCNode* node);
 
     void onPlay();
 
-    static ListMainLevelPage* create(ListMainLevelLayer* layer);
+    static CarouselPage* create(ListCarouselLayer* layer);
 
     GJGameLevel* m_level = nullptr;
-    ListMainLevelLayer* m_layer = nullptr;
+    ListCarouselLayer* m_layer = nullptr;
 
     geode::LoadingSpinner* m_loadingCircle = nullptr;
 
@@ -42,9 +45,9 @@ public:
     geode::Button* m_button = nullptr;
     geode::Label* m_creatorLabel = nullptr;
 
-    CCNode* m_titleRow = nullptr;
     geode::Label* m_titleLabel = nullptr;
-    cocos2d::CCSprite* m_diffSprite = nullptr;
+    DiffSprite* m_diffSprite = nullptr;
+    CCNode* m_tagRow = nullptr;
 
     CCNode* m_starsContainer = nullptr;
     cocos2d::CCSprite* m_starsIcon = nullptr;
@@ -58,4 +61,10 @@ public:
     CCNode* m_coinContainer = nullptr;
 
     geode::Ref<cocos2d::CCScene> m_playScene = nullptr;
+
+    geode::LazySprite* m_omlLevelBG;
+    cocos2d::CCClippingNode* m_clippingNode;
+
+    bool m_showedSongWarning = false;
+    bool m_loadPlatformerSave = false;
 };

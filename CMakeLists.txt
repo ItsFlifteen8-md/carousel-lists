@@ -8,7 +8,7 @@ else()
 endif()
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(liststhingy VERSION 1.0.0)
+project(ListsCarousel VERSION 1.0.0)
 
 file(GLOB_RECURSE SOURCES CONFIGURE_DEPENDS src/*.cpp)
 
@@ -25,9 +25,9 @@ add_subdirectory($ENV{GEODE_SDK} ${CMAKE_CURRENT_BINARY_DIR}/geode)
 
 setup_geode_mod(${PROJECT_NAME})
 
-set(EMERALD_SKIP_NODES ON)
+set(EMERALD_SKIP_ACTIONS ON)
 set(EMERALD_SKIP_UTILS ON)
-CPMAddPackage("gh:kingminer7/emerald#main")
-#add_subdirectory(../emerald ${CMAKE_CURRENT_BINARY_DIR}/emerald)
+#CPMAddPackage("gh:kingminer7/emerald#main")
+add_subdirectory(../emerald ${CMAKE_CURRENT_BINARY_DIR}/emerald)
 
 target_link_libraries(${PROJECT_NAME} Emerald)

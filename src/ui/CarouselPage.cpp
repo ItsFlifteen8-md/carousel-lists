@@ -1,36 +1,40 @@
-#include "ListMainLevelPage.hpp"
+#include "CarouselPage.hpp"
 
 #include <Geode/Geode.hpp>
 #include <emerald/make/Make.hpp>
+#include <emerald/Prelude.hpp>
+#include <emerald/utils/NodeQuery.hpp>
+#include <emerald/utils/Settings.hpp>
+
+#include "DiffSprite.hpp"
 #include "../main.hpp"
 
 using namespace geode::prelude;
-using namespace emerald;
+using namespace emerald::prelude;
 
-bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
+bool CarouselPage::init(ListCarouselLayer* layer) {
     if (!CCLayer::init()) return false;
 
     ignoreAnchorPointForPosition(false);
     setAnchorPoint({.5f, .5f});
     m_layer = layer;
 
-    m_button = Make<Button>::createNode(Make<NineSlice>::create("square02_001.png").size(340.f, 95.f).opacity(125).id("background"), [this](auto) {
+    m_button = Make<Button>::createNode(Make<NineSlice>::create("square02_001.png").size(340.f, 95.f).opacity(125).id("background").zOrder(1), [this](auto) {
         onPlay();
     })
         .id("play-button")
         .scaleMult(1.1f)
         .parentAtPos(this, Anchor::Center, {0.f, 60.f});
 
-    m_titleRow = Make<CCNode>::create()
+    Make<CCNode>::create()
         .id("title-row")
         .anchor(.5f, .5f)
         .children(
-            Make<CCSprite>::createFrameName("diffIcon_01_btn_001.png")
+            Make<DiffSprite>::create(false)
                 .store(m_diffSprite)
                 .id("difficulty-sprite")
-                .layoutOpts(Make<AxisLayoutOptions>::create().autoScale(false))
-                .childAtPos(Make<CCSprite>::create().zOrder(-2).id("featured-sprite"), Anchor::Center, {0.f, -5.5f})
-                .scale(1.1f),
+                .scale(1.1f)
+                .layoutOpts(Make<AxisLayoutOptions>::create().autoScale(false)),
             Make<Label>::create("Level Name", "bigFont.fnt")
                 .store(m_titleLabel)
                 .id("title-label")
@@ -43,7 +47,25 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
             .align(AxisAlignment::Center)
             .autoScale(true)
             .autoGrow(false))
+        .zOrder(1)
         .parentAtPos(m_button, Anchor::Center, {0, 3.f});
+
+    Make<CCNode>::create()
+        .store(m_tagRow)
+        .id("tag-row")
+        .scale(.85f)
+        .anchor(.5f, .5f)
+        .children(
+            Make<CCSprite>::createFrameName("collaborationIcon_001.png").id("collab-icon"),
+            Make<CCSprite>::createFrameName("highObjectIcon_001.png").id("high-obj-icon")
+        )
+        .layout(Make<RowLayout>::create()
+            .autoScale(false)
+            .autoGrow(true)
+            .gap(3.75f)
+            .align(AxisAlignment::Center))
+        .zOrder(1)
+        .parentAtPos(m_button, Anchor::Bottom, {0.f, 26.f});
 
     Make<Button>::createLabel("Level Author", "goldFont.fnt", [this](auto) {
         if (m_layer->m_locked) return;
@@ -54,6 +76,7 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
         .withDisplayNodeCast<Label>([this](auto lab) {
             lab.store(m_creatorLabel);
         })
+        .zOrder(1)
         .parentAtPos(m_button, Anchor::Bottom, {0.f, 13.f});
 
     m_starsContainer = Make<CCNode>::create()
@@ -74,6 +97,7 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
             .autoGrow(true)
             .gap(3.75f)
             .align(AxisAlignment::End))
+        .zOrder(1)
         .parentAtPos(m_button, Anchor::TopRight, {-6.75f, -13.f});
 
     m_orbsContainer = Make<CCNode>::create()
@@ -93,6 +117,7 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
             .autoGrow(true)
             .gap(2)
             .align(AxisAlignment::Start))
+        .zOrder(1)
         .parentAtPos(m_button, Anchor::BottomLeft, {8.f, 11.5f});
 
     m_coinContainer = Make<CCNode>::create()
@@ -108,6 +133,7 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
             .gap(3.f)
             .align(AxisAlignment::End))
         .id("coin-container")
+        .zOrder(1)
         .parentAtPos(m_button, Anchor::BottomRight, {-4.5f, 16.f});
 
     m_platTime = Make<Label>::create("Best Time: 00:00.00", "goldFont.fnt")
@@ -122,9 +148,9 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
 
     m_normProgress = Make<ProgressBar>::create(ProgressBar::Style::Solid)
         .id("normal-progress")
+        .fillColor(ccColor3B{0, 255, 0})
+        .showLabel(true)
         .parentAtPos(this, Anchor::Center, {0.f, -30.f});
-    m_normProgress->setFillColor({0, 255, 0});
-    m_normProgress->showProgressLabel(true);
 
     m_normLabel = Make<Label>::create("Normal Mode", "bigFont.fnt")
         .id("normal-label")
@@ -133,9 +159,9 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
 
     m_pracProgress = Make<ProgressBar>::create(ProgressBar::Style::Solid)
         .id("practice-progress")
+        .fillColor(ccColor3B{0, 255, 255})
+        .showLabel(true)
         .parentAtPos(this, Anchor::Center, {0.f, -80.f});
-    m_pracProgress->setFillColor({0, 255, 255});
-    m_pracProgress->showProgressLabel(true);
 
     m_pracLabel = Make<Label>::create("Practice Mode", "bigFont.fnt")
         .id("practice-label")
@@ -144,18 +170,24 @@ bool ListMainLevelPage::init(ListMainLevelLayer* layer) {
 
     m_loadingCircle = Make<LoadingSpinner>::create(24.f)
         .id("loading-circle")
+        .zOrder(1)
         .parentAtPos(m_button, Anchor::Top, {0, -16.f});
 
     m_downloadSprite = Make<CCSprite>::createFrameName("GJ_downloadsIcon_001.png")
         .id("downloaded-sprite")
         .scale(.7f)
+        .zOrder(1)
         .parentAtPos(m_button, Anchor::TopLeft, {12, -12});
+
+    if (getLoadedSettingFast<"firee.overchargedlevels", "level-preview", bool>(false)) {
+        createOMLClipper(m_button);
+    }
 
     return true;
 }
 
-ListMainLevelPage* ListMainLevelPage::create(ListMainLevelLayer* layer) {
-    auto ret = new ListMainLevelPage;
+CarouselPage* CarouselPage::create(ListCarouselLayer* layer) {
+    auto ret = new CarouselPage;
     if (!ret->init(layer)) {
         delete ret;
         return nullptr;
@@ -164,7 +196,8 @@ ListMainLevelPage* ListMainLevelPage::create(ListMainLevelLayer* layer) {
     return ret;
 }
 
-void ListMainLevelPage::updateForLevel(GJGameLevel* level) {
+void CarouselPage::updateForLevel(GJGameLevel* level) {
+    bool same = m_level ? m_level->m_levelID == level->m_levelID : false;
     auto gsm = GameStatsManager::get();
     auto glm = GameLevelManager::get();
     m_level = glm->getSavedLevel(level);
@@ -173,13 +206,15 @@ void ListMainLevelPage::updateForLevel(GJGameLevel* level) {
     }
     m_titleLabel->setText(m_level->m_levelName);
     m_titleLabel->setTextDirty(true); // No idea why, but if I don't do this then limit label width bugs a bit and grows every time this is called until scale is 1.
+    m_titleLabel->updateLayout();
     m_creatorLabel->setText(m_level->m_creatorName);
     m_creatorLabel->setTextDirty(true); // Ditto
     auto cBtn = m_creatorLabel->getParent();
     cBtn->setContentSize(m_creatorLabel->getContentSize());
     m_creatorLabel->setPosition(cBtn->getContentSize() / 2);
-    updateDiffSprite(m_level);
-    m_titleRow->updateLayout();
+
+    m_diffSprite->updateWithLevel(m_level);
+    m_titleLabel->getParent()->updateLayout();
     bool plat = m_level->isPlatformer();
     m_normProgress->setVisible(!plat);
     m_normLabel->setVisible(!plat);
@@ -256,80 +291,50 @@ void ListMainLevelPage::updateForLevel(GJGameLevel* level) {
         }
         m_downloadSprite->setShaderProgram(shader);
     }
+
+    NodeQuery(m_tagRow).id("high-obj-icon")->setVisible(m_level->m_objectCount > 40000);
+    NodeQuery(m_tagRow).id("collab-icon")->setVisible(m_level->m_originalLevel != 0);
+    m_tagRow->updateLayout();
+
+    if (!same && m_clippingNode) {
+        if (m_omlLevelBG) {
+            m_omlLevelBG->cancelLoad();
+            m_omlLevelBG->removeFromParent();
+        }
+        auto size = m_clippingNode->getContentSize();
+        m_omlLevelBG = LazySprite::create(size);
+        m_omlLevelBG->setAutoResize(true);
+        m_omlLevelBG->setOpacity(150);
+        m_omlLevelBG->getChildByType<LoadingSpinner>()->setScale(.4f);
+        m_clippingNode->addChildAtPosition(m_omlLevelBG, Anchor::BottomLeft, {15.f, 0});
+        m_omlLevelBG->setLoadCallback([this](auto res) {
+            if (res.isOk()) {
+                m_omlLevelBG->runAction(CallFuncExt::create([this] {
+                    m_omlLevelBG->setScale(std::max(
+                        m_clippingNode->getContentWidth() / m_omlLevelBG->getContentWidth(),
+                        m_clippingNode->getContentHeight() / m_omlLevelBG->getContentHeight()
+                    ) * 1.25f);
+                    m_omlLevelBG->setOpacity(150);
+                }));
+            }
+        });
+        m_omlLevelBG->loadFromUrl(fmt::format("https://levelthumbs.prevter.me/thumbnail/{}/small", m_level->m_levelID));
+
+        auto moveAround = CCSequence::create(
+            CCEaseInOut::create(CCMoveBy::create(1.5f, ccp(0, 3)), 2.0f),
+            CCEaseInOut::create(CCMoveBy::create(1.5f, ccp(0, -3)), 2.0f),
+            nullptr
+        );
+        m_omlLevelBG->runAction(CCRepeatForever::create(moveAround));
+        // https://levelthumbs.prevter.me/thumbnail/<ID>/small
+    }
 }
 
-void ListMainLevelPage::updateDiffSprite(GJGameLevel* level) {
-    if (level->m_autoLevel) {
-        m_diffSprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("diffIcon_auto_btn_001.png"));
-    } else {
-        int diff = level->getAverageDifficulty();
-        if (level->m_demon) {
-            if (diff < 3) diff += 6;
-            else if (diff > 3) diff += 5;
-            else diff = 6;
-        }
-        m_diffSprite->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(fmt::format("diffIcon_{:02}_btn_001.png", diff).c_str()));
-    }
-
-    if (auto particles = m_diffSprite->getChildByID("particles")) particles->removeFromParent();
-
-    auto feat = typeinfo_cast<CCSprite*>(m_diffSprite->getChildByID("featured-sprite"));
-
-    GJFeatureState featureState;
-
-    if (level->m_isEpic >= 3) {
-        featureState = GJFeatureState::Mythic;
-    } else if (level->m_isEpic == 2) {
-        featureState = GJFeatureState::Legendary;
-    } else if (level->m_isEpic == 1) {
-        featureState = GJFeatureState::Epic;
-    } else if (level->m_featured >= 1) {
-        featureState = GJFeatureState::Featured;
-    } else {
-        featureState = GJFeatureState::None;
-    }
-
-    switch (featureState) {
-        case GJFeatureState::Featured: {
-            feat->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("GJ_featuredCoin_001.png"));
-            feat->setVisible(true);
-            break;
-        }
-        case GJFeatureState::Epic: {
-            feat->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("GJ_epicCoin_001.png"));
-            feat->setVisible(true);
-            break;
-        }
-        case GJFeatureState::Legendary: {
-            feat->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("GJ_epicCoin2_001.png"));
-            feat->setVisible(true);
-            break;
-        }
-        case GJFeatureState::Mythic: {
-            feat->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("GJ_epicCoin3_001.png"));
-            feat->setVisible(true);
-            auto particles = GameToolbox::particleFromString("30a-1a1.3a0.2a20a90a0a10a5a20a20a0a0a8a0a0a0a4a1a0a0a0a0a1a0a1a0a1a0a1a1a0a0a0a0a0.784314a0a1a0a1a0a0.27a0a0.27a0a0a0a0a0a0a0a0a2a1a0a0a0a0a0a0a0.25a0a0a0a0a0a0a0a0a0a0a0", nullptr,false);
-            particles->setID("particles");
-            particles->setScale(0.9f);
-            particles->setZOrder(-1);
-            particles->resetSystem();
-            m_diffSprite->addChildAtPosition(particles, Anchor::Center);
-            for (int i = 0; i < 5; ++i) particles->update(0.15f);
-            break;
-        }
-        default: {
-            feat->setVisible(false);
-            break;
-        }
-    }
-    m_diffSprite->updateLayout();
-}
-
-GJGameLevel* ListMainLevelPage::getLevel() {
+GJGameLevel* CarouselPage::getLevel() {
     return m_level;
 }
 
-void ListMainLevelPage::playStep1() {
+void CarouselPage::playStep1() {
     GameManager::get()->m_loadingLevel = true;
 
     auto progressTimerSpr = Make<CCSprite>::create("loadSprite.png"_spr)
@@ -337,13 +342,82 @@ void ListMainLevelPage::playStep1() {
     m_progressTimer = CCProgressTimer::create(progressTimerSpr);
     m_progressTimer->setType(kCCProgressTimerTypeRadial);
     m_progressTimer->setPercentage(0.f);
+    m_progressTimer->setZOrder(1);
     m_button->addChildAtPosition(m_progressTimer, Anchor::Center);
 
-    this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(ListMainLevelPage::playStep2)), 0));
+    this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(CarouselPage::playStep2)), 0));
 }
 
-void ListMainLevelPage::onPlay() {
+void CarouselPage::onPlay() {
     if (m_layer->m_locked) return;
+
+    auto gm = GameManager::get();
+
+    if (!gm->getGameVariable(GameVar::DisableSongAlert) &&
+       m_level->m_songID > 0 && !m_showedSongWarning &&
+       !MusicDownloadManager::sharedState()->isSongDownloaded(m_level->m_songID)) {
+        createQuickPopup(
+            "No Song",
+            "This level uses a <cl>custom song</c> that has not been <cg>downloaded</c> yet.\n"
+            "Do you want to play without music?\n"
+            "<cy>Download by using the bar below</c>",
+            "Cancel",
+            "Play",
+            [this](auto, bool second) {
+                if (second) {
+                    m_showedSongWarning = true;
+                    onPlay();
+                }
+            });
+        return;
+    }
+
+    if (m_level->m_coins > 0 && !m_level->m_coinsVerified && !gm->getGameVariable(GameVar::ShownCoinDisclaimer)) {
+        gm->setGameVariable(GameVar::ShownCoinDisclaimer, true);
+        FLAlertLayer::create("Unverified Coins",
+            "This level contains <cr>unverified</c> user coins (bronze).\n"
+            "The coins will not count until they become <cg>verified</c> (silver).", "OK")->show();
+        return;
+    }
+
+    if (!gm->getGameVariable(GameVar::DisableHighObjectAlert) && m_level->m_objectCount > 40000 && !m_level->m_highObjectsEnabled) {
+        auto text = m_level->m_objectCount > 80000 ?
+            "This level has a <co>high object</c> count and can be <cr>unstable</c> on some devices. This may effect <cg>performance</c>, <cl>load time</c> etc." :
+            "This level has a <cr>VERY HIGH object</c> count and can be <cr>unstable</c> on some devices. This may effect <cg>performance</c>, <cl>load time</c> etc.";
+        createQuickPopup("High Objects", text, "Cancel", "Play", [this] (auto, auto btn2) {
+            if (btn2) {
+                m_level->m_highObjectsEnabled = true;
+                onPlay();
+            }
+        });
+        return;
+    }
+
+    if (!m_level->m_platformerSave.empty() &&
+        (m_level->m_platformerSaveLevelVersion != m_level->m_levelVersion ||
+         m_level->m_platformerSaveFormatVersion != 4)) {
+        m_level->clearPlatformerSave();
+    }
+
+    if (!m_loadPlatformerSave && !m_level->m_platformerSave.empty()) {
+        createQuickPopup(
+            "Load Save",
+            "There is a <cg>saved</c> <cy>checkpoint</c> for this level.\nDo you want to <cl>load</c> it?",
+            "New Game", "Load Save",
+            [this](auto, bool btn2) {
+                m_level->m_enablePlatformerSave = true;
+                if (btn2) {
+                    m_loadPlatformerSave = true;
+                } else {
+                    m_level->clearPlatformerSave();
+                }
+                onPlay();
+            }
+        )->addCloseButton();
+        return;
+    }
+
+
     m_layer->m_scroll->m_touchDisabled = true;
     m_layer->m_locked = true;
     auto fmod = FMODAudioEngine::get();
@@ -361,32 +435,33 @@ void ListMainLevelPage::onPlay() {
     playStep1();
 }
 
-void ListMainLevelPage::playStep2() {
+void CarouselPage::playStep2() {
     FMODAudioEngine::get()->loadMusic(m_level->getAudioFileName(), 1.f, 0.f, 1.f, true, 0, 0, false);
 
-    this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(ListMainLevelPage::playStep3)), 0));
+    this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(CarouselPage::playStep3)), 0));
 }
 
-void ListMainLevelPage::playStep3() {
+void CarouselPage::playStep3() {
     GameManager::get()->m_sceneEnum = 3;
     this->m_playScene = PlayLayer::scene(m_level, true);
     this->m_playScene->getChildByType<PlayLayer>()->setUserFlag("from-lmlp"_spr);
-    this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(ListMainLevelPage::loadLevelStep)), 0));
+    this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(CarouselPage::loadLevelStep)), 0));
 }
 
-void ListMainLevelPage::loadLevelStep() {
+void CarouselPage::loadLevelStep() {
     auto playLayer = m_playScene->getChildByType<PlayLayer*>(0);
     playLayer->processCreateObjectsFromSetup();
     m_progressTimer->setPercentage(playLayer->m_loadingProgress * 100.f);
 
-    auto callfunc = callfunc_selector(ListMainLevelPage::loadLevelStep);
-    if (1.0 <= playLayer->m_loadingProgress)
-        callfunc = callfunc_selector(ListMainLevelPage::playStep4);
+    auto callfunc = callfunc_selector(CarouselPage::loadLevelStep);
+    if (1.0 <= playLayer->m_loadingProgress) {
+        callfunc = callfunc_selector(CarouselPage::playStep4);
+    }
 
     this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc), 0));
 }
 
-void ListMainLevelPage::playStep4() {
+void CarouselPage::playStep4() {
     auto helper = Helper::get();
     helper->m_list = m_layer->m_list;
     helper->m_page = m_layer->m_scroll->m_page;
@@ -395,6 +470,23 @@ void ListMainLevelPage::playStep4() {
     this->m_playScene = nullptr;
 }
 
-bool ListMainLevelPage::shouldDownload() {
+bool CarouselPage::shouldDownload() {
     return !GameLevelManager::get()->hasDownloadedLevel(m_level->m_levelID) || m_level->m_levelString.empty();
+}
+
+void CarouselPage::createOMLClipper(CCNode* node) {
+    m_clippingNode = Make<CCClippingNode>::create()
+        .size(node->getContentSize())
+        .anchor({0.5, 0.5})
+        .id("background");
+
+    auto mask2 = Make<NineSlice>::create("square02_001.png")
+        .anchor({0.5, 0.5})
+        .size(node->getContentSize());
+    m_clippingNode->setStencil(mask2);
+    m_clippingNode->setAlphaThreshold(0.05f);
+    node->addChildAtPosition(m_clippingNode, Anchor::Center);
+
+    node->updateLayout();
+    m_clippingNode->setAnchorPoint({0, 0});
 }

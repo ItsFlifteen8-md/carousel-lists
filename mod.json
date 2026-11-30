@@ -1,5 +1,5 @@
 {
-	"geode": "6.0.0-beta.1",
+	"geode": "6.1.0",
 	"gd": {
 		"win": "2.2091",
 		"android": "2.2091",
@@ -16,7 +16,21 @@
 	},
 	"resources": {
 		"sprites": [
-			"res/loadSprite.png"
+			"res/loadSprite.png",
+			"res/loadSpriteOML.png"
 		]
+	},
+	"tags": [
+		"online",
+		"enhancement",
+		"interface"
+	],
+	"settings": {
+		"thx": {
+			"type": "button",
+			"buttons": {
+				"thx": "Special Thanks"
+			}
+		}
 	}
 }
