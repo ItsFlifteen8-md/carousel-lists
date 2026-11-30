@@ -380,19 +380,6 @@ void CarouselPage::onPlay() {
         return;
     }
 
-    if (!gm->getGameVariable(GameVar::DisableHighObjectAlert) && m_level->m_objectCount > 40000 && !m_level->m_highObjectsEnabled) {
-        auto text = m_level->m_objectCount > 80000 ?
-            "This level has a <co>high object</c> count and can be <cr>unstable</c> on some devices. This may effect <cg>performance</c>, <cl>load time</c> etc." :
-            "This level has a <cr>VERY HIGH object</c> count and can be <cr>unstable</c> on some devices. This may effect <cg>performance</c>, <cl>load time</c> etc.";
-        createQuickPopup("High Objects", text, "Cancel", "Play", [this] (auto, auto btn2) {
-            if (btn2) {
-                m_level->m_highObjectsEnabled = true;
-                onPlay();
-            }
-        });
-        return;
-    }
-
     if (!m_level->m_platformerSave.empty() &&
         (m_level->m_platformerSaveLevelVersion != m_level->m_levelVersion ||
          m_level->m_platformerSaveFormatVersion != 4)) {
@@ -405,7 +392,7 @@ void CarouselPage::onPlay() {
             "There is a <cg>saved</c> <cy>checkpoint</c> for this level.\nDo you want to <cl>load</c> it?",
             "New Game", "Load Save",
             [this](auto, bool btn2) {
-                m_level->m_enablePlatformerSave = true;
+                m_level->m_highObjectsEnabled = true;
                 if (btn2) {
                     m_loadPlatformerSave = true;
                 } else {
@@ -414,6 +401,19 @@ void CarouselPage::onPlay() {
                 onPlay();
             }
         )->addCloseButton();
+        return;
+    }
+
+    if (!gm->getGameVariable(GameVar::DisableHighObjectAlert) && m_level->m_objectCount > 40000 && !m_level->m_highObjectsEnabled) {
+        auto text = m_level->m_objectCount > 80000 ?
+            "This level has a <co>high object</c> count and can be <cr>unstable</c> on some devices. This may effect <cg>performance</c>, <cl>load time</c> etc." :
+            "This level has a <cr>VERY HIGH object</c> count and can be <cr>unstable</c> on some devices. This may effect <cg>performance</c>, <cl>load time</c> etc.";
+        createQuickPopup("High Objects", text, "Cancel", "Play", [this] (auto, auto btn2) {
+            if (btn2) {
+                m_level->m_highObjectsEnabled = true;
+                onPlay();
+            }
+        });
         return;
     }
 
