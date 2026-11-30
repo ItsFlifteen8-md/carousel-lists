@@ -32,7 +32,6 @@ bool OverchargedCarouselPage::init(ListCarouselLayer* layer) {
         .size(135.f, 210.f)
         .id("play-display")
         .opacity(75)
-        // .opacity(getSettingFast<"level-preview", bool>(helper->m_oml) ? 0 : 75) // TODO
         .parentAtPos(this, Anchor::Center, {-135.5f, 0});
 
     if (PlatformToolbox::isControllerConnected()) {
