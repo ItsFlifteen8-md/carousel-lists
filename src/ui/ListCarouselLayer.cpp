@@ -318,7 +318,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
     if (getLoadedSettingFast<"firee.overchargedlevels", "enabled", bool>(false) &&
         getLoadedSettingFast<"firee.overchargedlevels", "overcharge-menu", bool>(false)) {
         m_ground->setPositionY(35);
-        m_musicLabel->setVisible(false);
+        m_musicLabel->getParent()->setVisible(false);
     }
 
     fetchLevels();
