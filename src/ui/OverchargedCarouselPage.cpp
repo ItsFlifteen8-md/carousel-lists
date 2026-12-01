@@ -243,6 +243,7 @@ bool OverchargedCarouselPage::init(ListCarouselLayer* layer) {
     #define makeCSW(member, mainSong) \
     Make<CustomSongWidget>::create(nullptr, nullptr, false, false, true, mainSong, false, false, 0, false, true) \
         .store(member) \
+        .flag("scaled"_spr) \
         .scale(12.f / 15.f) \
         .parentAtPos(extraDisplay, Anchor::Bottom, {0.f, 46.f}); \
     Make(member->getChildByType<CCScale9Sprite>()) /* m_bgSpr is wrong currently */ \
@@ -250,6 +251,9 @@ bool OverchargedCarouselPage::init(ListCarouselLayer* layer) {
 
     makeCSW(m_csw, false);
     makeCSW(m_mlcsw, true);
+
+    m_csw->setID("newgrounds-song-widget");
+    m_mlcsw->setID("main-level-song-widget");
 
     auto statsContainer = Make<NineSlice>::create("square02_001.png")
         .size(240.f, 30.f)

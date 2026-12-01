@@ -20,10 +20,6 @@ Do not report bugs found with other mods in List Carousel to the developers of t
 - [Demons In Between](mod:hiimjustin000.demons_in_between): Too difficult to support (at least currently)
 - [Fake Rate](mod:hiimjustin000.fake_rate): Too difficult to support (at least currently)
 
-## Known Issues
-
-- When using the Overcharged Main Levels layout, the more button on the song widget is offset. Probably cannot fix.
-
 ## Credits
 - [Prevter](https://github.com/prevter) - Naming the mod
 - [Capeling](https://github.com/capeling) / [Some code from GDGuesser](mod:techstudent10.gdguesser) - Help with loading into levels

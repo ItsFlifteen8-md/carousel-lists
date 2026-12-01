@@ -1,9 +1,9 @@
-// only doing this for the silly easter egg cause i really don't wanna depend on agu for an easter egg
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LevelListLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/EndLevelLayer.hpp>
 #include <Geode/modify/LevelListCell.hpp>
+#include <Geode/modify/CustomSongWidget.hpp>
 #include "main.hpp"
 #include "ui/ListCarouselLayer.hpp"
 #include <emerald/utils/Settings.hpp>
@@ -80,6 +80,18 @@ class $modify(LevelListCell) {
 			return;
 		}
 		pushSceneWithLayer(ListCarouselLayer::create(m_levelList));
+	}
+};
+
+class $modify(CustomSongWidget) {
+	void updateSongInfo() {
+		CustomSongWidget::updateSongInfo();
+		if (getUserFlag("scaled"_spr)) {
+			auto pos = m_buttonMenu->convertToNodeSpace(this->convertToWorldSpace(m_artistLabel->getPosition()));
+			pos.x += m_artistLabel->getScaledContentWidth() + 9.f + m_moreBtn->getScaledContentWidth() / 2;
+			pos.y -= 2.f;
+			m_moreBtn->setPosition(pos);
+		}
 	}
 };
 
