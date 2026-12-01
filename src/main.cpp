@@ -2,6 +2,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/LevelListLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
+#include <Geode/modify/EndLevelLayer.hpp>
 #include <Geode/modify/LevelListCell.hpp>
 #include "main.hpp"
 #include "ui/ListCarouselLayer.hpp"
@@ -36,6 +37,25 @@ class $modify(ListPauseLayer, PauseLayer) {
 	void tryQuit(CCObject* sender) {
 		auto playLayer = PlayLayer::get();
 		if (!playLayer->getUserFlag("from-lmlp"_spr)) return PauseLayer::tryQuit(sender);
+		auto helper = Helper::get();
+
+		auto layer = ListCarouselLayer::create(helper->m_list, helper->m_page);
+		auto scene = CCScene::create();
+		scene->addChild(layer);
+		CCDirector::sharedDirector()->replaceScene(CCTransitionFade::create(.5f, scene));
+
+		playLayer->resetAudio();
+		FMODAudioEngine::get()->unloadAllEffects();
+		FMODAudioEngine::get()->playEffect("quitSound_01.ogg", 1.f, 0.f, 0.7f);
+		GameManager::get()->fadeInMenuMusic();
+		helper->m_list = nullptr;
+	}
+};
+
+class $modify(ListEndLevelLayer, EndLevelLayer) {
+	void onMenu(CCObject* sender) {
+		auto playLayer = PlayLayer::get();
+		if (!playLayer->getUserFlag("from-lmlp"_spr)) return EndLevelLayer::onMenu(sender);
 		auto helper = Helper::get();
 
 		auto layer = ListCarouselLayer::create(helper->m_list, helper->m_page);

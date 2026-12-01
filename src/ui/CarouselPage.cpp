@@ -238,7 +238,7 @@ void CarouselPage::updateForLevel(GJGameLevel* level) {
         } else {
             m_platTime->setText("No Best Time");
         }
-        m_platPoints->setText(fmt::format(std::locale("en_US.UTF-8"), "Best Points: {:L}", floor(m_level->m_bestPoints / 60.f), m_level->m_bestPoints % 60));
+        m_platPoints->setText(fmt::format(std::locale("en_US.UTF-8"), "Best Points: {:L}", m_level->m_bestPoints));
     } else {
         m_normProgress->updateProgress(m_level->m_normalPercent);
         m_pracProgress->updateProgress(m_level->m_practicePercent);
@@ -286,7 +286,6 @@ void CarouselPage::updateForLevel(GJGameLevel* level) {
         if (!shader) {
             // Genuinely just to initialize robs shader
             auto spr = CCSpriteGrayscale::create("GJ_square_01.png");
-            spr->initShader();
             shader = spr->getShaderProgram();
         }
         m_downloadSprite->setShaderProgram(shader);
