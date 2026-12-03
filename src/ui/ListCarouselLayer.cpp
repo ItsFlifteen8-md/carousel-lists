@@ -402,14 +402,26 @@ void ListCarouselLayer::levelDownloadFinished(GJGameLevel* level) {
 }
 
 void ListCarouselLayer::levelDownloadFailed(int response) {
-    Notification::create(fmt::format("Failed to download {}, response code {}", m_downloading ? m_downloading->m_levelName : "(unknown)", response))->show();
+    Notification::create(fmt::format("Failed to download {}, response {}.\nWait 15 seconds before trying to download another level.", m_downloading ? m_downloading->m_levelName : "(unknown)", response))->show();
     auto page = getPageForLevel(m_downloading);
     page->m_loadingCircle->setVisible(false);
     m_downloading = nullptr;
     GameLevelManager::get()->m_levelDownloadDelegate = nullptr;
     m_locked = false;
     m_scroll->m_touchDisabled = false;
-    GameManager::get()->fadeInMenuMusic();
+    auto gm = GameManager::get();
+    gm->fadeInMenuMusic();
+
+    gm->stopActionByTag(309309309);
+    Helper::get()->m_downloadLock = 15;
+    auto action = CCRepeat::create(CCSequence::createWithTwoActions(
+        CallFuncExt::create([] {
+            Helper::get()->m_downloadLock--;
+        }),
+        CCDelayTime::create(1.f)),
+    15);
+    action->setTag(309309309);
+    OverlayManager::get()->runAction(action);
 }
 
 void ListCarouselLayer::loadLevelsFinished(CCArray* levels, char const* key, int type) {
@@ -482,14 +494,17 @@ void ListCarouselLayer::loadLevelsFinished(CCArray* levels, char const* key, int
             }
         }
     });
-
     m_locked = false;
+    m_loading->removeFromParent();
+    m_loading = nullptr;
 }
 
 void ListCarouselLayer::loadLevelsFailed(char const* key, int type) {
     Notification::create("Failed to load levels.", NotificationIcon::Error)->show();
     log::error("Failed to load levels. {} {}", key, type);
     m_locked = false;
+    m_loading->removeFromParent();
+    m_loading = nullptr;
 }
 
 void ListCarouselLayer::fetchLevels() {
@@ -498,6 +513,9 @@ void ListCarouselLayer::fetchLevels() {
         loadLevelsFinished(levels, nullptr, 0);
         return;
     }
+    m_loading = Make<LoadingSpinner>::create(60.f)
+        .zOrder(5)
+        .parentAtPos(this, Anchor::Center);
     auto glm = GameLevelManager::get();
     glm->m_levelManagerDelegate = this;
     glm->getOnlineLevels(GJSearchObject::create(SearchType::LevelListsOnClick, std::to_string(m_list->m_listID)));
@@ -524,6 +542,7 @@ CarouselPage* ListCarouselLayer::getPageForLevel(GJGameLevel* level) {
 }
 
 ccColor3B ListCarouselLayer::colorForPage(int page) {
+    while (page < 0) page += getPageCount();
     switch (page % 9) {
         case 0: return GameManager::get()->colorForIdx(5);
         case 1: return GameManager::get()->colorForIdx(7);

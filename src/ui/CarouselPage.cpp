@@ -200,13 +200,19 @@ void CarouselPage::updateForLevel(GJGameLevel* level) {
     bool same = m_level ? m_level->m_levelID == level->m_levelID : false;
     auto gsm = GameStatsManager::get();
     auto glm = GameLevelManager::get();
+
     m_level = glm->getSavedLevel(level);
     if (!m_level) {
         m_level = level;
+        glm->saveLevel(m_level);
+    } else {
+        if (m_level->m_levelName.empty()) m_level->m_levelName = level->m_levelName;
     }
+
     m_titleLabel->setText(m_level->m_levelName);
     m_titleLabel->setTextDirty(true); // No idea why, but if I don't do this then limit label width bugs a bit and grows every time this is called until scale is 1.
     m_titleLabel->updateLayout();
+
     m_creatorLabel->setText(m_level->m_creatorName);
     m_creatorLabel->setTextDirty(true); // Ditto
     auto cBtn = m_creatorLabel->getParent();
@@ -215,13 +221,19 @@ void CarouselPage::updateForLevel(GJGameLevel* level) {
 
     m_diffSprite->updateWithLevel(m_level);
     m_titleLabel->getParent()->updateLayout();
+
     bool plat = m_level->isPlatformer();
-    m_normProgress->setVisible(!plat);
-    m_normLabel->setVisible(!plat);
+    bool platPercent = m_level->m_normalPercent > 0 && m_level->m_bestTime == 0;
+
+    m_normProgress->setVisible(!plat || platPercent);
+    m_normLabel->setVisible(!plat || platPercent);
+
     m_pracProgress->setVisible(!plat);
     m_pracLabel->setVisible(!plat);
-    m_platTime->setVisible(plat);
+
+    m_platTime->setVisible(plat && !platPercent);
     m_platPoints->setVisible(plat && m_level->m_bestPoints > 0);
+
     if (plat) {
         if (m_level->m_bestTime > 0) {
             int secs = m_level->m_bestTime / 1000 % 60;
@@ -235,11 +247,15 @@ void CarouselPage::updateForLevel(GJGameLevel* level) {
             } else {
                 m_platTime->setText(fmt::format("Best Time: {:02d}.{:03d}",  secs, millis));
             }
+        } else if (platPercent) {
+            m_normProgress->updateProgress(m_level->m_normalPercent);
+            m_normLabel->setText("Best Run");
         } else {
             m_platTime->setText("No Best Time");
         }
         m_platPoints->setText(fmt::format(std::locale("en_US.UTF-8"), "Best Points: {:L}", m_level->m_bestPoints));
     } else {
+        m_normLabel->setText("Normal Mode");
         m_normProgress->updateProgress(m_level->m_normalPercent);
         m_pracProgress->updateProgress(m_level->m_practicePercent);
     }
@@ -295,7 +311,7 @@ void CarouselPage::updateForLevel(GJGameLevel* level) {
     NodeQuery(m_tagRow).id("collab-icon")->setVisible(m_level->m_originalLevel != 0);
     m_tagRow->updateLayout();
 
-    if (!same && m_clippingNode) {
+    if (getLoadedSettingFast<"firee.overchargedlevels", "level-preview", bool>(false) && !same && m_clippingNode) {
         if (m_omlLevelBG) {
             m_omlLevelBG->cancelLoad();
             m_omlLevelBG->removeFromParent();
@@ -317,6 +333,7 @@ void CarouselPage::updateForLevel(GJGameLevel* level) {
                 }));
             }
         });
+        // new api will use https://api.levelthumbnails.com/v2/thumbnail/{id}/low
         m_omlLevelBG->loadFromUrl(fmt::format("https://levelthumbs.prevter.me/thumbnail/{}/small", m_level->m_levelID));
 
         auto moveAround = CCSequence::create(
@@ -336,6 +353,10 @@ GJGameLevel* CarouselPage::getLevel() {
 void CarouselPage::playStep1() {
     GameManager::get()->m_loadingLevel = true;
 
+    Make<CCSprite>::create("loadSpriteBorder.png"_spr)
+        .zOrder(1)
+        .parentAtPos(m_button, Anchor::Center);
+
     auto progressTimerSpr = Make<CCSprite>::create("loadSprite.png"_spr)
         .color(0, 255, 0);
     m_progressTimer = CCProgressTimer::create(progressTimerSpr);
@@ -349,6 +370,12 @@ void CarouselPage::playStep1() {
 
 void CarouselPage::onPlay() {
     if (m_layer->m_locked) return;
+
+    bool download = shouldDownload();
+    if (download && Helper::get()->m_downloadLock > 0) {
+        Notification::create(fmt::format("You need to wait {} more seconds\nbefore trying to download again.", Helper::get()->m_downloadLock))->show();
+        return;
+    }
 
     auto gm = GameManager::get();
 
@@ -421,8 +448,8 @@ void CarouselPage::onPlay() {
     m_layer->m_locked = true;
     auto fmod = FMODAudioEngine::get();
     fmod->stopAllMusic(true);
-    FMODAudioEngine::sharedEngine()->playEffect("playSound_01.ogg", 1.f, 0.f, .3f);
-    if (shouldDownload()) {
+    fmod->playEffect("playSound_01.ogg", 1.f, 0.f, .3f);
+    if (download) {
         m_loadingCircle->setVisible(true);
         m_layer->m_downloading = m_level;
         auto glm = GameLevelManager::get();

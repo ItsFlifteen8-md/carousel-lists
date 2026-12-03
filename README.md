@@ -28,3 +28,4 @@ Do not report bugs found with other mods in List Carousel to the developers of t
 ## Credits
 - [Prevter](https://github.com/prevter) - Naming the mod
 - [Capeling](https://github.com/capeling) / [Some code from GDGuesser](mod:techstudent10.gdguesser) - Help with loading into levels
+- [Level Thumbnails](mod:cdc.level_thumbnails) - Thumbnails used in the Overcharged Main Levels compatibility

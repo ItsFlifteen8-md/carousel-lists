@@ -36,8 +36,10 @@ public:
 
     CarouselPage* getPageForLevel(GJGameLevel* level);
     int getPageCount();
-    static cocos2d::ccColor3B colorForPage(int page);
-    static cocos2d::ccColor3B getColorValue(int current_page, int next_page, float progress);
+    cocos2d::ccColor3B colorForPage(int page);
+    cocos2d::ccColor3B getColorValue(int current_page, int next_page, float progress);
+
+    void updateDots(float delta);
 
     static ListCarouselLayer* create(GJLevelList* list, int page = 0);
 
@@ -49,5 +51,6 @@ public:
     geode::Label* m_musicLabel = nullptr;
     bool m_locked = false;
     int m_lastPage = 0;
-
+    geode::LoadingSpinner* m_loading = nullptr;
+    int m_downloadLock = 0;
 };

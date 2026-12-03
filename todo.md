@@ -1,0 +1,1 @@
+boomscrolllayer dots scrollable

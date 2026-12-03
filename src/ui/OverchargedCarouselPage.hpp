@@ -9,7 +9,7 @@ public:
     bool init(ListCarouselLayer* layer) override;
     void updateForLevel(GJGameLevel* m_level) override;
     void playStep1() override;
-    void playStep3() override;
+    void playStep4() override;
 
     static OverchargedCarouselPage* create(ListCarouselLayer* layer);
 

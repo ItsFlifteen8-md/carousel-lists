@@ -6,10 +6,12 @@
 #include <Geode/modify/CustomSongWidget.hpp>
 #include "main.hpp"
 #include "ui/ListCarouselLayer.hpp"
+#include <emerald/Prelude.hpp>
 #include <emerald/utils/Settings.hpp>
 #include <emerald/nodes/ThanksPopup.hpp>
 
 using namespace geode::prelude;
+using namespace emerald::prelude;
 
 // class $modify(MyListLayer, LevelListLayer) {
 // 	bool init(GJLevelList* list) {
@@ -34,9 +36,9 @@ Helper* Helper::get() {
 
 
 class $modify(ListPauseLayer, PauseLayer) {
-	void tryQuit(CCObject* sender) {
+	void onQuit(CCObject* sender) {
 		auto playLayer = PlayLayer::get();
-		if (!playLayer->getUserFlag("from-lmlp"_spr)) return PauseLayer::tryQuit(sender);
+		if (!playLayer->getUserFlag("from-lmlp"_spr)) return PauseLayer::onQuit(sender);
 		auto helper = Helper::get();
 
 		auto layer = ListCarouselLayer::create(helper->m_list, helper->m_page);
@@ -97,8 +99,8 @@ class $modify(CustomSongWidget) {
 
 $on_mod(Loaded) {
 	ButtonSettingPressedEventV3(Mod::get(), "thx").listen([] (auto buttonKey) {
-		static std::vector<emerald::nodes::PlayerCredit> credits{
-			{
+		static std::vector<ThanksPopup::Credit> credits{
+			PlayerCredit{
 				.username = "Capeling",
 				.accountId = 18226543,
 				.userId = 160504868,
@@ -107,7 +109,7 @@ $on_mod(Loaded) {
 					{"github.png"_gode, "https://github.com/capeling"},
 				},
 			},
-			{
+			PlayerCredit{
 				.username = "Prevter",
 				.accountId = 7696536,
 				.userId = 54281552,
@@ -116,7 +118,16 @@ $on_mod(Loaded) {
 					{"github.png"_gode, "https://github.com/prevter"},
 				},
 			},
+			ModCredit{
+				.name = "Level Thumbnails",
+				.modId = "cdc.level_thumbnails",
+				.whatFor = "Thumbnails used in Overcharged Main Levels compatibility",
+				.btns = {
+						{"homepage.png"_gode, "https://levelthumbs.prevter.me/"},
+						{"github.png"_gode, "https://github.com/Level-Thumbnails/level-thumbs-mod"},
+				}
+			}
         };
-        emerald::nodes::ThanksPopup::create(emerald::nodes::style::Geode, credits)->show();
+        ThanksPopup::create(Style::Geode, credits)->show();
     }).leak();
 }

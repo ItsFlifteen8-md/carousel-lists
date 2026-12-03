@@ -345,6 +345,15 @@ void OverchargedCarouselPage::updateForLevel(GJGameLevel* level) {
 
     m_platPoints->getParent()->updateLayout();
 
+    bool platPercent = m_level->m_normalPercent > 0 && m_level->m_bestTime == 0;
+    if (m_level->isPlatformer() && platPercent) {
+        m_normLabel->updateAnchoredPosition(Anchor::Center, {0.f, 10.f});
+        m_normProgress->updateAnchoredPosition(Anchor::Center, {0.f, -3.f});
+    } else {
+        m_normLabel->updateAnchoredPosition(Anchor::Center, {0.f, 21.f});
+        m_normProgress->updateAnchoredPosition(Anchor::Center, {0.f, 8.f});
+    }
+
     m_lengthLabel->setText(GJGameLevel::lengthKeyToString(m_level->m_levelLength));
     m_lengthContainer->updateLayout();
 
@@ -360,7 +369,7 @@ void OverchargedCarouselPage::playStep1() {
 
     auto btn = m_isPractice ? m_practiceBtn : m_button;
     auto progressTimerSpr = Make<CCSprite>::create("loadSpriteOML.png"_spr)
-        .color(0, 255, 0);
+        .color(0, 255, m_isPractice ? 255 : 0);
     m_progressTimer = CCProgressTimer::create(progressTimerSpr);
     m_progressTimer->setScale(.73f / btn->getScale());
     m_progressTimer->setType(kCCProgressTimerTypeRadial);
@@ -370,9 +379,9 @@ void OverchargedCarouselPage::playStep1() {
     this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(CarouselPage::playStep2)), 0));
 }
 
-void OverchargedCarouselPage::playStep3() {
-    CarouselPage::playStep3();
+void OverchargedCarouselPage::playStep4() {
     if (m_isPractice) m_playScene->getChildByType<PlayLayer>()->togglePracticeMode(true);
+    CarouselPage::playStep4();
 }
 
 OverchargedCarouselPage* OverchargedCarouselPage::create(ListCarouselLayer* layer) {

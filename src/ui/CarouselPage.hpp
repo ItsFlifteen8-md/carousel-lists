@@ -14,14 +14,14 @@ class CarouselPage : public cocos2d::CCLayer {
 public:
     virtual bool init(ListCarouselLayer* layer);
 
-    virtual void updateForLevel(GJGameLevel* m_level);
+    virtual void updateForLevel(GJGameLevel* level);
     GJGameLevel* getLevel();
 
     virtual void playStep1();
     void playStep2();
-    virtual void playStep3();
+    void playStep3();
     void loadLevelStep();
-    void playStep4();
+    virtual void playStep4();
 
     bool shouldDownload();
     void createOMLClipper(CCNode* node);
@@ -62,8 +62,8 @@ public:
 
     geode::Ref<cocos2d::CCScene> m_playScene = nullptr;
 
-    geode::LazySprite* m_omlLevelBG;
-    cocos2d::CCClippingNode* m_clippingNode;
+    geode::LazySprite* m_omlLevelBG = nullptr;
+    cocos2d::CCClippingNode* m_clippingNode = nullptr;
 
     bool m_showedSongWarning = false;
     bool m_loadPlatformerSave = false;

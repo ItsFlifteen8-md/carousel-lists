@@ -9,6 +9,7 @@ public:
 
     GJLevelList* m_list = nullptr;
     int m_page = 0;
+    int m_downloadLock = 0;
 };
 
 template <geode::utils::string::ConstexprString S>

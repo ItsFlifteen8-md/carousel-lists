@@ -16,8 +16,7 @@
 	},
 	"resources": {
 		"sprites": [
-			"res/loadSprite.png",
-			"res/loadSpriteOML.png"
+			"res/*.png"
 		]
 	},
 	"links": {

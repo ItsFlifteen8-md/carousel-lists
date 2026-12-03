@@ -33,11 +33,9 @@ SongWidgetPopup* SongWidgetPopup::create(GJGameLevel* level) {
 }
 
 void SongWidgetPopup::show() {
-    if (m_noElasticity) return Popup::show();
     m_noElasticity = true;
     Popup::show();
     m_mainLayer->setVisible(false);
-    m_noElasticity = false;
     m_widget->setPosition({getContentWidth() / 2, -m_widget->getChildByType<CCScale9Sprite>()->getContentHeight() / 2});
     m_widget->stopAllActions();
     m_widget->runAction(CCEaseSineOut::create(CCMoveTo::create(0.15, {getContentWidth() / 2, m_widget->getChildByType<CCScale9Sprite>()->getContentHeight() / 2})));

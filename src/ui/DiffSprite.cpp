@@ -73,7 +73,7 @@ void DiffSprite::updateWithLevel(GJGameLevel* level) {
     if (override) {
         setDisplayFrame(override);
     } else {
-        if (level->m_autoLevel) {
+        if (level->m_autoLevel || diff == -1) {
             if (m_withLabel) setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("difficulty_auto_btn_001.png"));
             else setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName("diffIcon_auto_btn_001.png"));
         } else {
