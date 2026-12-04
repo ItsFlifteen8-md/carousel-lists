@@ -1,3 +1,6 @@
+# 1.0.0-beta.3
+- <cg>Added notice about issues to about.md</c>
+
 # 1.0.0-beta.2
 - <cg>Added a loading circle when loading a list</c>
 - <cg>Added a rate limit when levels fail to download</c>

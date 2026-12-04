@@ -21,7 +21,7 @@ setup_geode_mod(${PROJECT_NAME})
 
 set(EMERALD_SKIP_ACTIONS ON)
 set(EMERALD_SKIP_UTILS ON)
-CPMAddPackage("gh:kingminer7/emerald#657842b")
+CPMAddPackage("gh:kingminer7/emerald#7c6b707")
 #add_subdirectory(../emerald ${CMAKE_CURRENT_BINARY_DIR}/emerald)
 
 target_link_libraries(${PROJECT_NAME} Emerald)

@@ -1,8 +1,10 @@
-# List Carousel
+# Carousel Lists
 
 Shows lists as if they were main levels.
 
 Lists from the editor will not be affected by this.
+
+## Report issues on the mod's repository. I don't check mod comments often! And don't forget crashlogs for crashes.
 
 ## Mod Compatibility
 

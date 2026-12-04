@@ -239,12 +239,12 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
                     .id("remaining-label")
                     .scale(.4f),
                     Anchor::Top, {0.f, 7.5f});
-                auto pt = CCProgressTimer::create(CCSprite::createWithSpriteFrameName("GJ_rewardBtn_001.png"));
-                pt->setType(kCCProgressTimerTypeBar);
-                pt->setMidpoint(CCPoint{.5, 1});
-                pt->setScale(.6f);
-                pt->setPercentage(list->completedLevels() / list->m_levelsToClaim * 100.f);
-                self.childAtPos(pt, Anchor::Center);
+                auto pt = Make<CCProgressTimer>::create(CCSprite::createWithSpriteFrameName("GJ_rewardBtn_001.png"))
+                    .type(kCCProgressTimerTypeBar)
+                    .midpoint(CCPoint{.5, 1})
+                    .scale(.6f)
+                    .percent(list->completedLevels() / list->m_levelsToClaim * 100.f)
+                    .parentAtPos(self, Anchor::Center);
             })
             .childAtPos(Make<CCNode>::create()
                 .children(

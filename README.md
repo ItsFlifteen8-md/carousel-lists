@@ -1,4 +1,4 @@
-# List Carousel
+# Carousel Lists
 
 ![Mod Version](https://api.geode-sdk.org/v1/mods/km7dev.carousel-lists/status_badge?stat=version)
 ![Downloads](https://api.geode-sdk.org/v1/mods/km7dev.carousel-lists/status_badge?stat=downloads)

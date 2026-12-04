@@ -8,7 +8,7 @@
 #include "ui/ListCarouselLayer.hpp"
 #include <emerald/Prelude.hpp>
 #include <emerald/utils/Settings.hpp>
-#include <emerald/nodes/ThanksPopup.hpp>
+#include <emerald/ui/ThanksPopup.hpp>
 
 using namespace geode::prelude;
 using namespace emerald::prelude;

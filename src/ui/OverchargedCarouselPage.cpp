@@ -370,11 +370,11 @@ void OverchargedCarouselPage::playStep1() {
     auto btn = m_isPractice ? m_practiceBtn : m_button;
     auto progressTimerSpr = Make<CCSprite>::create("loadSpriteOML.png"_spr)
         .color(0, 255, m_isPractice ? 255 : 0);
-    m_progressTimer = CCProgressTimer::create(progressTimerSpr);
-    m_progressTimer->setScale(.73f / btn->getScale());
-    m_progressTimer->setType(kCCProgressTimerTypeRadial);
-    m_progressTimer->setPercentage(0.f);
-    btn->addChildAtPosition(m_progressTimer, Anchor::Center);
+    m_progressTimer = Make<CCProgressTimer>::create(progressTimerSpr)
+        .scale(.73f / btn->getScale())
+        .type(kCCProgressTimerTypeRadial)
+        .percent(0.f)
+        .parentAtPos(btn, Anchor::Center);
 
     this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(CarouselPage::playStep2)), 0));
 }

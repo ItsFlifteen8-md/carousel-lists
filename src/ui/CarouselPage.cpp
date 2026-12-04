@@ -359,11 +359,11 @@ void CarouselPage::playStep1() {
 
     auto progressTimerSpr = Make<CCSprite>::create("loadSprite.png"_spr)
         .color(0, 255, 0);
-    m_progressTimer = CCProgressTimer::create(progressTimerSpr);
-    m_progressTimer->setType(kCCProgressTimerTypeRadial);
-    m_progressTimer->setPercentage(0.f);
-    m_progressTimer->setZOrder(1);
-    m_button->addChildAtPosition(m_progressTimer, Anchor::Center);
+    m_progressTimer = Make<CCProgressTimer>::create(progressTimerSpr)
+        .type(kCCProgressTimerTypeRadial)
+        .percent(0.f)
+        .zOrder(1)
+        .parentAtPos(m_button, Anchor::Center);
 
     this->runAction(CCSequence::create(CCDelayTime::create(0.f), CCCallFunc::create(this, callfunc_selector(CarouselPage::playStep2)), 0));
 }
