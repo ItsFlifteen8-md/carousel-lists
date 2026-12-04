@@ -8,7 +8,7 @@
 	},
 	"id": "km7dev.carousel-lists",
 	"name": "Carousel Lists",
-	"version": "v1.0.0-beta.2",
+	"version": "v1.0.0-beta.3",
 	"developer": "km7dev",
 	"description": "View lists like they're main levels.",
 	"dependencies": {

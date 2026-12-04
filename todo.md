@@ -1,3 +1,2 @@
 boomscrolllayer dots scrollable
-z ordering doesnt match vanilla
-limit label width song name
+fade along the sides?

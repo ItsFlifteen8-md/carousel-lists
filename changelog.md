@@ -1,5 +1,8 @@
 # 1.0.0-beta.3
 - <cg>Added notice about issues to about.md</c>
+- <cy>Fixed a crash when opening lists with less than 3 levels</c>
+- <cy>Adjusted Z ordering to match the vanilla layer better</c>
+- <cy>Limited the width of the song label</c>
 
 # 1.0.0-beta.2
 - <cg>Added a loading circle when loading a list</c>

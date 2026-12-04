@@ -149,6 +149,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
 
     Make<Label>::create(list->m_listName, "bigFont.fnt")
         .id("title-label")
+        .zOrder(2)
         .limitWidth(340.f, .75f)
         .childAtPos(Make<Button>::createFrameName("GJ_infoIcon_001.png", [this](auto) {
             if (m_locked) return;
@@ -163,6 +164,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         if (m_locked) return;
         ProfilePage::create(m_list->m_accountID,false)->show();
     })
+        .zOrder(2)
         .id("creator-label")
         .scale(.75f)
         .parentAtPos(this, Anchor::Top, {0.f, -35.f});
@@ -171,6 +173,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         if (m_locked) return;
         keyBackClicked();
     })
+        .zOrder(2)
         .id("back-button")
         .parentAtPos(this, Anchor::TopLeft, {25.f, -22.f});
 
@@ -179,6 +182,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         if (!m_scroll) return;
         createLevelInfoPopup(this)->show();
     })
+        .zOrder(2)
         .id("level-info-button")
         .parentAtPos(this, Anchor::TopRight, {-25.f, -25.f});
 
@@ -191,6 +195,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
 
         fetchLevels();
     })
+        .zOrder(2)
         .scale(.6f)
         .id("reload-button")
         .parentAtPos(this, Anchor::BottomRight, {-25.f, 25.f});
@@ -202,6 +207,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         else GameLevelManager::get()->deleteLevelList(m_list);
         typeinfo_cast<CCSprite*>(btn->getDisplayNode())->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(m_list->m_favorite ? "gj_heartOn_001.png" : "gj_heartOff_001.png"));
     })
+        .zOrder(2)
         .id("favorite-button")
         .parentAtPos(this, Anchor::TopRight, {-25.f, -105.f});
 
@@ -239,13 +245,14 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
                     .id("remaining-label")
                     .scale(.4f),
                     Anchor::Top, {0.f, 7.5f});
-                auto pt = Make<CCProgressTimer>::create(CCSprite::createWithSpriteFrameName("GJ_rewardBtn_001.png"))
+                Make<CCProgressTimer>::create(CCSprite::createWithSpriteFrameName("GJ_rewardBtn_001.png"))
                     .type(kCCProgressTimerTypeBar)
                     .midpoint(CCPoint{.5, 1})
                     .scale(.6f)
                     .percent(list->completedLevels() / list->m_levelsToClaim * 100.f)
                     .parentAtPos(self, Anchor::Center);
             })
+            .zOrder(2)
             .childAtPos(Make<CCNode>::create()
                 .children(
                     Make<Label>::create(numToString(list->m_diamonds), "bigFont.fnt")
@@ -270,6 +277,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         if (!m_scroll) return;
         DeathTrackerPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
     })
+        .zOrder(2)
         .id("death-tracker-button")
         .parentAtPos(this, Anchor::TopRight, {-25.f, -65.f});
 
@@ -278,6 +286,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         if (!m_scroll) return;
         m_scroll->moveToPage(m_scroll->m_page - 1);
     })
+        .zOrder(2)
         .id("left-button")
         .withDisplayNodeCast<CCSprite>([](auto node) {
             node.flipX(true);
@@ -289,6 +298,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         if (!m_scroll) return;
         m_scroll->moveToPage(m_scroll->m_page + 1);
     })
+        .zOrder(2)
         .id("right-button")
         .parentAtPos(this, Anchor::Right, {-25.f, 0.f});
 
@@ -298,19 +308,24 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         SongWidgetPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_lastPage))->getLevel())->show();
     })
         .withDisplayNodeCast<Label>([this](auto node) {
-            node.store(m_musicLabel);
+            node.limitWidth(850.f)
+                .store(m_musicLabel);
         })
+        .zOrder(2)
         .id("music-label")
         .scale(.5f)
         .parentAtPos(this, Anchor::Bottom, {0.f, 35.f});
 
     makeStatContainer("downloads-container", "GJ_downloadsIcon_001.png", numToAbbreviatedString(list->m_downloads))
+        .zOrder(2)
         .parentAtPos(this, Anchor::Left, {25.f, 95.f});
 
     makeStatContainer("completions-container", "GJ_completesIcon_001.png", fmt::format("{}/{}", m_list->completedLevels(), m_list->totalLevels()))
+        .zOrder(2)
         .parentAtPos(this, Anchor::Left, {25.f, -56.f});
 
     makeStatContainer("likes-container", "GJ_likesIcon_001.png", numToAbbreviatedString(list->m_likes))
+        .zOrder(2)
         .parentAtPos(this, Anchor::Left, {25.f, 50.f});
 
     m_locked = true;
@@ -343,6 +358,7 @@ void ListCarouselLayer::keyBackClicked() {
 
 void ListCarouselLayer::updatePageWithObject(CCObject* layer, CCObject* object) {
     auto level = typeinfo_cast<GJGameLevel*>(object);
+    if (!level) return;
     auto page = typeinfo_cast<CarouselPage*>(layer);
     page->updateForLevel(level);
     if (!m_scroll) return;
@@ -439,6 +455,7 @@ void ListCarouselLayer::loadLevelsFinished(CCArray* levels, char const* key, int
     }
 
     m_scroll = Make<BoomScrollLayer>::create(pageArr, 0, true, levels, this)
+        .zOrder(1)
         .id("scroll-layer")
         .parent(this);
     m_scroll->instantMoveToPage(m_lastPage);
