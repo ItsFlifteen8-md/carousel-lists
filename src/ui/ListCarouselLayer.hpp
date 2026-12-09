@@ -17,6 +17,8 @@ protected:
 public:
     virtual bool init(GJLevelList* list, int page);
 
+    void onEnter() override;
+
     void keyDown(cocos2d::enumKeyCodes key, double) override;
 
     void keyBackClicked() override;
@@ -39,8 +41,6 @@ public:
     cocos2d::ccColor3B colorForPage(int page);
     cocos2d::ccColor3B getColorValue(int current_page, int next_page, float progress);
 
-    void updateDots(float delta);
-
     static ListCarouselLayer* create(GJLevelList* list, int page = 0);
 
     geode::Ref<GJLevelList> m_list = nullptr;
@@ -53,4 +53,5 @@ public:
     int m_lastPage = 0;
     geode::LoadingSpinner* m_loading = nullptr;
     int m_downloadLock = 0;
+    bool m_firstView = true;
 };

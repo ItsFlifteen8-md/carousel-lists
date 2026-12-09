@@ -341,6 +341,15 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
     return true;
 }
 
+void ListCarouselLayer::onEnter() {
+    CCLayer::onEnter();
+    // no more crash when downloading the level via the original list page :P
+    if (!m_firstView && m_scroll) {
+        m_scroll->moveToPage(m_scroll->m_page);
+    }
+    m_firstView = false;
+}
+
 void ListCarouselLayer::keyDown(enumKeyCodes key, double x) {
     if (m_locked) return;
     CCLayer::keyDown(key, x);

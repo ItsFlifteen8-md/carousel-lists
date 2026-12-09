@@ -7,6 +7,7 @@
 #include <emerald/utils/Settings.hpp>
 
 #include "DiffSprite.hpp"
+#include "OverchargedCarouselPage.hpp"
 #include "../main.hpp"
 
 using namespace geode::prelude;
@@ -384,9 +385,11 @@ void CarouselPage::onPlay() {
        !MusicDownloadManager::sharedState()->isSongDownloaded(m_level->m_songID)) {
         createQuickPopup(
             "No Song",
-            "This level uses a <cl>custom song</c> that has not been <cg>downloaded</c> yet.\n"
-            "Do you want to play without music?\n"
-            "<cy>Download by using the bar below</c>",
+            fmt::format("This level uses a <cl>custom song</c> that has not been <cg>downloaded</c> yet.\n"
+                "Do you want to play without music?\n{}",
+                typeinfo_cast<OverchargedCarouselPage*>(this) ?
+                    "<cy>Download using the widget on the right.</c>" :
+                    "<cy>Download by pressing the song name at the bottom of the screen.</c>"),
             "Cancel",
             "Play",
             [this](auto, bool second) {
