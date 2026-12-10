@@ -90,7 +90,7 @@ class $modify(CustomSongWidget) {
 		CustomSongWidget::updateSongInfo();
 		if (getUserFlag("scaled"_spr)) {
 			auto pos = m_buttonMenu->convertToNodeSpace(this->convertToWorldSpace(m_artistLabel->getPosition()));
-			pos.x += m_artistLabel->getScaledContentWidth() + 9.f + m_moreBtn->getScaledContentWidth() / 2;
+			pos.x += m_artistLabel->getScaledContentWidth() + 9.f + m_moreBtn->getContentWidth() * m_moreBtn->m_baseScale / 2;
 			pos.y -= 2.f;
 			m_moreBtn->setPosition(pos);
 		}
