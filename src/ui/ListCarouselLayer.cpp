@@ -35,16 +35,16 @@ static InfoLayer* createListInfoPopup(ListCarouselLayer* layer) {
     auto il = InfoLayer::create(nullptr, nullptr, layer->m_list, nullptr);
     il->setUserFlag("modified"_spr);
     auto rm = il->m_mainLayer->getChildByID("refresh-menu");
-    Make<CCMenuItemSpriteExtra>::createFrameName("GJ_duplicateBtn_001.png", .6f, [layer = Ref(layer), il = Ref(il)](auto) {
-        if (layer->m_locked) return;
-        createQuickPopup("Clone List", "Create a <cl>copy</c> of this <cl>list</c>?", "No", "Yes", [layer, il](auto, bool yes) {
-            if (yes) {
-                cloneList(layer, il);
-            }
-        });
-    })
-        .id("copy-button"_spr)
-        .parent(rm);
+    // Make<CCMenuItemSpriteExtra>::createFrameName("GJ_duplicateBtn_001.png", .6f, [layer = Ref(layer), il = Ref(il)](auto) {
+    //     if (layer->m_locked) return;
+    //     createQuickPopup("Clone List", "Create a <cl>copy</c> of this <cl>list</c>?", "No", "Yes", [layer, il](auto, bool yes) {
+    //         if (yes) {
+    //             cloneList(layer, il);
+    //         }
+    //     });
+    // })
+    //     .id("copy-button"_spr)
+    //     .parent(rm);
 
     bool hasLiked = GameLevelManager::get()->hasLikedItemFullCheck(LikeItemType::LevelList, layer->m_list->m_listID, 0);
 
@@ -180,11 +180,82 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
     Make<Button>::createFrameName("GJ_infoIcon_001.png", [this](auto) {
         if (m_locked) return;
         if (!m_scroll) return;
-        createLevelInfoPopup(this)->show();
+        LevelStatsInfoPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
     })
         .zOrder(2)
         .id("level-info-button")
         .parentAtPos(this, Anchor::TopRight, {-25.f, -25.f});
+
+    Make<CCNode>::create()
+        .id("top-left-column")
+        .anchor(.5f, .5f)
+        .size(40.f, 85.f)
+        .zOrder(2)
+        .child(makeStatContainer("downloads-container", "GJ_downloadsIcon_001.png", numToAbbreviatedString(list->m_downloads)))
+        .child(makeStatContainer("likes-container", "GJ_likesIcon_001.png", numToAbbreviatedString(list->m_likes)))
+        .layout(Make<SimpleColumnLayout>::create()
+            .dir(AxisDirection::TopToBottom)
+            .gap(8.2f))
+        .parentAtPos(this, Anchor::Left, {25.f, 72.5f});
+
+    Make<CCNode>::create()
+        .id("bottom-left-column")
+        .anchor(.5f, .5f)
+        .size(40.f, 90.f)
+        .zOrder(2)
+        .child(makeStatContainer("completions-container", "GJ_completesIcon_001.png", fmt::format("{}/{}", m_list->completedLevels(), m_list->totalLevels()))
+            .zOrder(2))
+        .layout(Make<SimpleColumnLayout>::create()
+            .dir(AxisDirection::TopToBottom)
+            .gap(19.7f))
+        .parentAtPos(this, Anchor::Left, {25.f, -81.75f});
+
+    Make<CCNode>::create()
+        .id("bottom-right-column")
+        .anchor(.5f, .5f)
+        .size(35.f, 75.f)
+        .zOrder(2)
+        .child(Make<Button>::createFrameName("sideBtn_chat_001.png", [this](auto) {
+            if (m_locked) return;
+            if (!m_scroll) return;
+            createLevelInfoPopup(this)->show();
+        })
+            .id("comments-button"))
+        .child(Make<Button>::createFrameName("GJ_optionsBtn_001.png", [this](auto) {
+            if (m_locked) return;
+            if (!m_scroll) return;
+            GameLevelOptionsLayer::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
+        })
+            .scale(.53f)
+            .id("settings-button"))
+        .layout(Make<SimpleColumnLayout>::create()
+            .dir(AxisDirection::TopToBottom)
+            .gap(11.5f))
+        .parentAtPos(this, Anchor::Right, {-25.f, -75.f});
+
+    auto tr = Make<CCNode>::create()
+        .id("top-right-column")
+        .anchor(.5f, .5f)
+        .size(35.f, 75.f)
+        .zOrder(2)
+        .child(Make<Button>::createFrameName("sideBtn_death_001.png", [this](auto) {
+            if (m_locked) return;
+            if (!m_scroll) return;
+            DeathTrackerPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
+        })
+            .id("death-tracker-button"))
+            .child(Make<Button>::createFrameName(m_list->m_favorite ? "gj_heartOn_001.png" : "gj_heartOff_001.png", [this](auto btn) {
+                if (m_locked) return;
+                m_list->m_favorite = !m_list->m_favorite;
+                if (m_list->m_favorite) GameLevelManager::get()->saveLevelList(m_list);
+                else GameLevelManager::get()->deleteLevelList(m_list);
+                typeinfo_cast<CCSprite*>(btn->getDisplayNode())->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(m_list->m_favorite ? "gj_heartOn_001.png" : "gj_heartOff_001.png"));
+            })
+            .id("favorite-button"))
+        .layout(Make<SimpleColumnLayout>::create()
+            .dir(AxisDirection::TopToBottom)
+            .gap(11.5f))
+        .parentAtPos(this, Anchor::Right, {-25.f, 75.f});
 
     Make<Button>::createFrameName("GJ_updateBtn_001.png", [this](auto) {
         if (m_locked) return;
@@ -199,17 +270,6 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         .scale(.6f)
         .id("reload-button")
         .parentAtPos(this, Anchor::BottomRight, {-25.f, 25.f});
-
-    Make<Button>::createFrameName(m_list->m_favorite ? "gj_heartOn_001.png" : "gj_heartOff_001.png", [this](auto btn) {
-        if (m_locked) return;
-        m_list->m_favorite = !m_list->m_favorite;
-        if (m_list->m_favorite) GameLevelManager::get()->saveLevelList(m_list);
-        else GameLevelManager::get()->deleteLevelList(m_list);
-        typeinfo_cast<CCSprite*>(btn->getDisplayNode())->setDisplayFrame(CCSpriteFrameCache::get()->spriteFrameByName(m_list->m_favorite ? "gj_heartOn_001.png" : "gj_heartOff_001.png"));
-    })
-        .zOrder(2)
-        .id("favorite-button")
-        .parentAtPos(this, Anchor::TopRight, {-25.f, -105.f});
 
     if (m_list->m_diamonds > 0 && !GameStatsManager::get()->hasClaimedListReward(m_list)) {
         CCSprite* claimSpr;
@@ -269,17 +329,10 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
                 .id("reward-container"),
                 Anchor::Bottom, {0, -1})
             .id("claim-button")
-            .parentAtPos(this, Anchor::Left, {25.f, -110.f});
+            .parent(bl);
+        bl.updateLayout();
+            // .parentAtPos(this, Anchor::Left, {25.f, -110.f});
     }
-
-    Make<Button>::createFrameName("sideBtn_death_001.png", [this](auto) {
-        if (m_locked) return;
-        if (!m_scroll) return;
-        DeathTrackerPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_scroll->m_page))->getLevel())->show();
-    })
-        .zOrder(2)
-        .id("death-tracker-button")
-        .parentAtPos(this, Anchor::TopRight, {-25.f, -65.f});
 
     Make<Button>::createFrameName("navArrowBtn_001.png", [this](auto) {
         if (m_locked) return;
@@ -306,6 +359,15 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         if (m_locked) return;
         if (!m_scroll) return;
         SongWidgetPopup::create(typeinfo_cast<CarouselPage*>(m_scroll->getPage(m_lastPage))->getLevel())->show();
+        Mod::get()->setSavedValue("seen-songs", true);
+        if (m_dlSongsSpr) {
+            m_dlSongsSpr->removeFromParent();
+            m_dlSongsSpr = nullptr;
+        }
+        m_musicLabel->setLimitLabelWidth(850.f);
+        auto mBtn = m_musicLabel->getParent();
+        mBtn->setContentSize(m_musicLabel->getScaledContentSize());
+        m_musicLabel->setPosition(mBtn->getContentSize() / 2);
     })
         .withDisplayNodeCast<Label>([this](auto node) {
             node.limitWidth(850.f)
@@ -316,17 +378,14 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         .scale(.5f)
         .parentAtPos(this, Anchor::Bottom, {0.f, 35.f});
 
-    makeStatContainer("downloads-container", "GJ_downloadsIcon_001.png", numToAbbreviatedString(list->m_downloads))
-        .zOrder(2)
-        .parentAtPos(this, Anchor::Left, {25.f, 95.f});
-
-    makeStatContainer("completions-container", "GJ_completesIcon_001.png", fmt::format("{}/{}", m_list->completedLevels(), m_list->totalLevels()))
-        .zOrder(2)
-        .parentAtPos(this, Anchor::Left, {25.f, -56.f});
-
-    makeStatContainer("likes-container", "GJ_likesIcon_001.png", numToAbbreviatedString(list->m_likes))
-        .zOrder(2)
-        .parentAtPos(this, Anchor::Left, {25.f, 50.f});
+    if (!Mod::get()->getSavedValue("seen-songs", false)) {
+        Make<CCSprite>::createFrameName("downloadSongs.png"_spr)
+            .store(m_dlSongsSpr)
+            .anchor(0, 0.5)
+            .id("download-songs-sprite")
+            .parentAtPos(this, Anchor::Bottom, {m_musicLabel->getParent()->getScaledContentWidth() / 2 + 3, 35.f});
+        m_musicLabel->setLimitLabelWidth(550.f);
+    }
 
     m_locked = true;
 
@@ -334,6 +393,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
         getLoadedSettingFast<"firee.overchargedlevels", "overcharge-menu", bool>(false)) {
         m_ground->setPositionY(35);
         m_musicLabel->getParent()->setVisible(false);
+        if (m_dlSongsSpr) m_dlSongsSpr->setVisible(false);
     }
 
     fetchLevels();
@@ -376,8 +436,9 @@ void ListCarouselLayer::updatePageWithObject(CCObject* layer, CCObject* object) 
         m_musicLabel->setText(level->getSongName());
         m_musicLabel->setColor(page->m_level->m_songID == 0 ? ccWHITE : ccColor3B{255, 130, 255});
         auto mBtn = m_musicLabel->getParent();
-        mBtn->setContentSize(m_musicLabel->getContentSize());
+        mBtn->setContentSize(m_musicLabel->getScaledContentSize());
         m_musicLabel->setPosition(mBtn->getContentSize() / 2);
+        if (m_dlSongsSpr) m_dlSongsSpr->updateAnchoredPosition(Anchor::Bottom, {mBtn->getScaledContentWidth() / 2 + 3, 35.f});
     }
 }
 
@@ -491,6 +552,7 @@ void ListCarouselLayer::loadLevelsFinished(CCArray* levels, char const* key, int
         auto mBtn = m_musicLabel->getParent();
         mBtn->setContentSize(m_musicLabel->getContentSize());
         m_musicLabel->setPosition(mBtn->getContentSize() / 2);
+        if (m_dlSongsSpr) m_dlSongsSpr->updateAnchoredPosition(Anchor::Bottom, {mBtn->getScaledContentWidth() / 2 + 3, 35.f});
 
         // overcharged main levels dots
         if (getLoadedSettingFast<"firee.overchargedlevels", "enabled", bool>(false) &&

@@ -49,6 +49,7 @@ public:
     BoomScrollLayer* m_scroll = nullptr;
     GJGameLevel* m_downloading = nullptr;
     geode::Label* m_musicLabel = nullptr;
+    cocos2d::CCSprite* m_dlSongsSpr = nullptr;
     bool m_locked = false;
     int m_lastPage = 0;
     geode::LoadingSpinner* m_loading = nullptr;
