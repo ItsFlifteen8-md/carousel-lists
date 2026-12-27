@@ -2,7 +2,7 @@
 #include <Geode/modify/LevelBrowserLayer.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 #include <Geode/modify/EndLevelLayer.hpp>
-#include <Geode/modify/LevelListCell.hpp>
+#include <Geode/modify/MapPackCell.hpp>
 #include <Geode/modify/CustomSongWidget.hpp>
 #include "main.hpp"
 #include "ui/ListCarouselLayer.hpp"
@@ -73,9 +73,9 @@ class $modify(ListEndLevelLayer, EndLevelLayer) {
 	}
 };
 
-class $modify(LevelListCell) {
+class $modify(MapPackCell) {
 	void onClick(CCObject* sender) {
-		if (m_levelList->m_listType == GJLevelType::Editor) return LevelListCell::onClick(sender);
+		if (m_levelList->m_listType == GJLevelType::Editor) return MapPackCell::onClick(sender);
 		auto gm = GameManager::sharedState();
 		if (gm->onlyCuratedLevels()) {
 			gm->showParentalRestrictedAlert();
