@@ -198,7 +198,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
             .gap(8.2f))
         .parentAtPos(this, Anchor::Left, {25.f, 72.5f});
 
-    Make<CCNode>::create()
+    auto bl = Make<CCNode>::create()
         .id("bottom-left-column")
         .anchor(.5f, .5f)
         .size(40.f, 90.f)
@@ -233,7 +233,7 @@ bool ListCarouselLayer::init(GJLevelList* list, int page) {
             .gap(11.5f))
         .parentAtPos(this, Anchor::Right, {-25.f, -75.f});
 
-    auto tr = Make<CCNode>::create()
+    Make<CCNode>::create()
         .id("top-right-column")
         .anchor(.5f, .5f)
         .size(35.f, 75.f)
